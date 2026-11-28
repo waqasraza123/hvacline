@@ -30,6 +30,11 @@ export function ImplementationAudit() {
   const absent = auditedFeatures.filter(
     (feature) => feature.grade === "absent",
   ).length;
+  const substantial = auditedFeatures.filter(
+    (feature) => feature.implementation === "Substantial",
+  ).length;
+  const percentage = (count: number) =>
+    `${((count / auditedFeatures.length) * 100).toFixed(1)}%`;
 
   return (
     <section
@@ -67,40 +72,54 @@ export function ImplementationAudit() {
           <dd>{auditedFeatures.length}</dd>
         </div>
         <div>
+          <dt>Substantial implementation</dt>
+          <dd>
+            {percentage(substantial)}
+            <small>
+              {substantial} of {auditedFeatures.length} areas
+            </small>
+          </dd>
+        </div>
+        <div>
           <dt>Strong source safeguards</dt>
           <dd>
-            {strong}
-            <small>of {auditedFeatures.length} areas</small>
+            {percentage(strong)}
+            <small>
+              {strong} of {auditedFeatures.length} areas
+            </small>
           </dd>
         </div>
         <div>
           <dt>Partial / absent safeguards</dt>
           <dd>
-            {partial} / {absent}
-          </dd>
-        </div>
-        <div>
-          <dt>Production approvals from this review</dt>
-          <dd>
-            0<small>execution not performed</small>
+            {percentage(partial + absent)}
+            <small>
+              {partial + absent} of {auditedFeatures.length} areas ({partial}{" "}
+              partial, {absent} absent)
+            </small>
           </dd>
         </div>
       </dl>
-
-      <div className={styles.verdict}>
-        <h3>Production verdict: not ready for a production launch claim</h3>
-        <p>
-          The code includes meaningful ownership, consent, transaction,
-          idempotency and failure-handling controls. Core flows remain restricted
-          to development, Stripe is sandbox-only, and a customer logout failure
-          path needs repair. No percentage of “production-grade code” is claimed:
-          file counts and static safeguards cannot prove reliability, security
-          or live provider behavior.
-        </p>
-      </div>
+      <p className={styles.inventory}>
+        <span>
+          <strong>{auditSnapshot.sourceFiles}</strong> source files
+        </span>
+        <span>
+          <strong>{auditSnapshot.testFiles}</strong> test files
+        </span>
+        <span>
+          <strong>{auditSnapshot.migrations}</strong> migrations
+        </span>
+        <span>
+          <strong>{auditFindings.length}</strong> audit findings
+        </span>
+      </p>
+      <p className={styles.metricNote}>
+        Percentages show the share of assessed feature areas at the audited
+        snapshot. They do not measure test coverage or production readiness.
+      </p>
 
       <div className={styles.sectionHeading}>
-        <h3>Findings that affect launch</h3>
         <p>
           Confirmed code behavior, explicit scope limits and missing evidence are
           labeled separately.

@@ -104,11 +104,24 @@
   font-weight: 400;
 }
 
-.verdict {
-  padding: 1.5rem;
-  border: 1px solid var(--ui-warning);
-  border-radius: var(--ui-radius-panel);
-  background: var(--ui-warning-soft);
+.inventory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.inventory strong {
+  font-weight: 600;
+}
+
+.metricNote {
+  margin: 0.75rem 0 0;
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+  line-height: 1.75;
 }
 
 .audit h3 {
@@ -118,7 +131,6 @@
   line-height: 1.5;
 }
 
-.verdict p,
 .detailBody p {
   margin: 0.875rem 0 0;
   font-size: 1rem;

@@ -2,13 +2,18 @@
 
 ## Homepage code audit — November 28, 2026 — UNVERIFIED
 
-Added a server-rendered audit section with summary metrics, explicit launch
-verdict, seven prioritized findings, 22 expandable feature assessments and source
+Added a server-rendered audit section with summary metrics,
+seven prioritized findings, 22 expandable feature assessments and source
 links pinned to the audited commit. Native disclosures use the existing light/
 dark tokens and responsive layouts. Hero links to /#implementation-audit. No
 backend/provider change. No execution checks, browser acceptance or live services
 ran. Exact owner commands/manual checks: [Implementation audit](implementation-audit.md).
 Runtime/visual acceptance remains UNVERIFIED.
+
+November 29: owner removed the public production-verdict block and findings
+heading. Metrics now include calculated feature-area percentages and baseline
+source/test/migration/finding counts. Findings/evidence remain. No execution
+checks ran; exact owner/manual checks remain in the audit guide.
 
 ## Current local redesign — November 25, 2026 — UNVERIFIED
 

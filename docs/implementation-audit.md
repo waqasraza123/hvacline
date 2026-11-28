@@ -10,6 +10,14 @@ evidence links live in
 `apps/web/src/features/implementation-audit/audit.ts`; the server-rendered
 component uses native disclosure controls and the existing theme tokens.
 
+November 29 presentation update: removed the homepage production-verdict block
+and the “Findings that affect launch” heading at the owner's request. Findings
+and feature evidence remain. Summary metrics now calculate 86.4% substantial
+implementation (19/22), 72.7% strong safeguards (16/22) and 27.3% partial/absent
+safeguards (6/22). Percentages use feature-area counts, not code lines, test
+coverage or production readiness. The page also displays 392 source files,
+128 test files, 31 migrations and seven findings from the audit snapshot.
+
 ## Verdict and scope
 
 Substantial implementation exists, but production readiness is not established.
@@ -105,6 +113,9 @@ Manual checks for the homepage:
 - Confirm 22 areas, 16 strong/five partial/one absent safeguards, seven findings,
   snapshot date/revision and unverified status. Distinguish 19 substantial/two
   partial/one absent implementation from the safeguard totals.
+- Confirm percentages show 86.4%, 72.7% and 27.3% with their denominators and
+  scope label; inventory shows 392/128/31/seven. Confirm the quoted verdict block
+  and “Findings that affect launch” heading are absent; disclosures remain usable.
 - Follow representative evidence links, including bracketed Next route paths;
   each must target the baseline revision, not a mutable branch. Private repository
   access may be required; the findings themselves are readable on the homepage.

@@ -10,6 +10,11 @@ evidence boundaries, exact owner commands and manual checks:
 [Implementation audit](implementation-audit.md). Runtime/visual acceptance is
 UNVERIFIED; source publication does not establish a successful deployment.
 
+November 29: removed the quoted production-verdict block and “Findings that
+affect launch” heading. Added feature-area percentages (86.4% substantial,
+72.7% strong safeguards, 27.3% partial/absent safeguards) and baseline inventory
+counts, with explicit denominators and scope. Individual findings remain.
+
 ## Current positioning — November 21, 2026 — UNVERIFIED
 
 The homepage speaks to business owners across industries. HVACLine remains the

@@ -1,3 +1,14 @@
+## Homepage audit presentation update — source UNVERIFIED — 2026-11-29
+
+Owner requested removing the quoted production-verdict block and findings
+heading, then adding percentages/numbers. Homepage now calculates the share of
+22 assessed areas: 19 substantial implementations (86.4%),16 strong safeguards
+(72.7%) and six partial/absent safeguards (27.3%). Baseline inventory counts
+are displayed separately. Findings/evidence remain; percentages do not claim
+test coverage or production readiness. No execution checks/services ran.
+Owner commands/manual checks: docs/implementation-audit.md. Publication outcome
+is in local session memory; runtime/visual acceptance remains UNVERIFIED.
+
 ## Homepage implementation audit — source UNVERIFIED — 2026-11-28
 
 Owner requested a strict code audit and publication on the homepage. Added a
