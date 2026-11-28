@@ -1,5 +1,15 @@
 # HVACLine homepage copy
 
+## Homepage audit content — November 28, 2026 — UNVERIFIED
+
+The homepage now includes a dated implementation/production-readiness source
+audit between the hero/badges and closing action, linked from the hero. It covers
+22 areas and seven prioritized findings with baseline-pinned source links.
+Development/sandbox limits and unverified execution remain explicit. Rubric,
+evidence boundaries, exact owner commands and manual checks:
+[Implementation audit](implementation-audit.md). Runtime/visual acceptance is
+UNVERIFIED; source publication does not establish a successful deployment.
+
 ## Current positioning — November 21, 2026 — UNVERIFIED
 
 The homepage speaks to business owners across industries. HVACLine remains the
@@ -39,8 +49,9 @@ continuation are preserved. The standalone **HVAC PHONE EXAMPLE** section is
 removed from the homepage. The hero phone link and callback dialog remain available.
 
 The **HOW THE HVAC EXAMPLE WORKS** section and **AI LEAD RECOVERY** teaser are
-also removed. The hero and feature badges now lead directly into the closing
-action. The dedicated lead recovery page remains available through navigation.
+also removed. The hero and feature badges lead into the implementation audit,
+then the closing action. The dedicated lead recovery page remains available
+through navigation.
 
 Closing eyebrow: **EXPLORE THE HVAC EXAMPLE**
 

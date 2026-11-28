@@ -1,0 +1,319 @@
+.audit {
+  padding-block: 2rem 4rem;
+  scroll-margin-top: 6rem;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  color: var(--ui-accent-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.audit h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 68ch;
+  margin: 1.25rem 0 0;
+  color: var(--ui-muted);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.snapshot {
+  display: grid;
+  flex: none;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.snapshot strong {
+  color: var(--ui-warning);
+  font-weight: 600;
+}
+
+.audit a {
+  color: var(--ui-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.audit a:focus-visible,
+.audit summary:focus-visible {
+  outline: 2px solid var(--ui-accent-ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 2rem 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ui-border);
+}
+
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--ui-surface);
+}
+
+.metrics dt {
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.metrics dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.metrics small {
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.verdict {
+  padding: 1.5rem;
+  border: 1px solid var(--ui-warning);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ui-warning-soft);
+}
+
+.audit h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.verdict p,
+.detailBody p {
+  margin: 0.875rem 0 0;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.sectionHeading {
+  margin: 2.5rem 0 1rem;
+}
+
+.sectionHeading p {
+  margin: 0.5rem 0 0;
+  color: var(--ui-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.findings {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.finding,
+.feature,
+.method {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+}
+
+.audit summary {
+  min-height: 48px;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.audit summary:hover {
+  background: var(--ui-hover);
+}
+
+.findingMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+}
+
+.high,
+.medium,
+.strong,
+.partial,
+.absent {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.high,
+.absent {
+  color: var(--ui-danger);
+  background: var(--ui-danger-soft);
+}
+
+.medium,
+.partial {
+  color: var(--ui-warning);
+  background: var(--ui-warning-soft);
+}
+
+.strong {
+  color: var(--ui-success);
+  background: var(--ui-success-soft);
+}
+
+.findingTitle {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.detailBody {
+  padding: 0 1.25rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+.featureList {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.feature summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 180px;
+  align-items: center;
+  gap: 1rem;
+}
+
+.featureName::before {
+  display: inline-block;
+  width: 1.25rem;
+  content: "+";
+  color: var(--ui-accent-ink);
+}
+
+.feature[open] .featureName::before {
+  content: "−";
+}
+
+.featureName {
+  font-weight: 600;
+}
+
+.implementation {
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+}
+
+.featureDetails {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+
+.featureDetails > div {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.featureDetails dt {
+  font-weight: 600;
+}
+
+.featureDetails dd {
+  margin: 0;
+}
+
+.method {
+  margin-top: 2rem;
+}
+
+@media (max-width: 1000px) {
+  .heading {
+    flex-direction: column;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .audit {
+    padding-block: 1.5rem 3rem;
+  }
+
+  .metrics > div {
+    padding: 1rem;
+  }
+
+  .metrics dd {
+    font-size: 1.875rem;
+  }
+
+  .feature summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .feature summary > span {
+    justify-self: start;
+  }
+
+  .featureDetails > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}

@@ -13,6 +13,7 @@ import {
   OutboundDemoTrigger,
 } from "@/features/outbound-demo/outbound-demo-dialog";
 import { HomepageChat } from "@/features/homepage-chat/homepage-chat";
+import { ImplementationAudit } from "@/features/implementation-audit/implementation-audit";
 import "./product.css";
 import "@/features/outbound-demo/outbound-demo.css";
 import styles from "./homepage.module.css";
@@ -63,7 +64,10 @@ export default function Home() {
                 </Link>
               </div>
               <p className="hero-voice-note">
-                Try the HVAC example. Sign in, then connect when you’re ready.
+                Try the HVAC example. Sign in, then connect when you’re ready.{" "}
+                <a className={styles.secondaryAction} href="#implementation-audit">
+                  Read the implementation audit
+                </a>
               </p>
               <div className="hero-contact-options">
                 <OutboundDemoTrigger className="product-text-link">
@@ -133,6 +137,7 @@ export default function Home() {
               </li>
             </ul>
           </section>
+          <ImplementationAudit />
           <section className={`product-container ${styles.closingSection}`}>
             <div className={`product-final-cta ${styles.closing}`}>
               <div>

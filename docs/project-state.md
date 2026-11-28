@@ -1,3 +1,20 @@
+## Homepage implementation audit — source UNVERIFIED — 2026-11-28
+
+Owner requested a strict code audit and publication on the homepage. Added a
+dated risk-based source assessment of 22 areas at baseline a83c072, with 16 strong/
+five partial/one absent safeguard assessments and seven prioritized findings.
+Findings distinguish production environment gates, a customer-web logout path
+that hides failed server revocation, sandbox-only billing, rollout evidence gaps,
+channel/website capability limits, missing staff recovery and operational evidence.
+Staff onboarding supports environment-specific agencies; customer/voice identity
+still uses the separate development gate. No production-grade percentage claimed.
+
+Homepage source renders the report with pinned evidence, native disclosures and
+existing theme tokens. Audit is static, not runtime/security certification. No
+tests/builds/linters/type checks/migrations/services/providers/live checks ran.
+AUD-02 is reported, not repaired. Owner commands/manual checks and evidence
+boundaries: docs/implementation-audit.md. Publication outcome: local session.
+
 ## Shared external provider notifications — source UNVERIFIED — 2026-11-28
 
 Owner requested completing and pushing the pending notification work. Source adds

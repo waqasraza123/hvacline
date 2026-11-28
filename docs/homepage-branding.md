@@ -1,5 +1,15 @@
 # Homepage branding handoff
 
+## Homepage code audit — November 28, 2026 — UNVERIFIED
+
+Added a server-rendered audit section with summary metrics, explicit launch
+verdict, seven prioritized findings, 22 expandable feature assessments and source
+links pinned to the audited commit. Native disclosures use the existing light/
+dark tokens and responsive layouts. Hero links to /#implementation-audit. No
+backend/provider change. No execution checks, browser acceptance or live services
+ran. Exact owner commands/manual checks: [Implementation audit](implementation-audit.md).
+Runtime/visual acceptance remains UNVERIFIED.
+
 ## Current local redesign — November 25, 2026 — UNVERIFIED
 
 The homepage and guest chat now share the neutral light/dark theme, flat
