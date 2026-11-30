@@ -1,7 +1,8 @@
 # Homeowner maintenance packages and extra-hours checkout
 
-Implementation is local and **unverified**. No tests, builds, linters, type checks,
-migrations, services, Stripe setup commands, payments or deployments have run.
+Guest checkout implementation is **unverified**. No tests, builds, linters, type
+checks, migrations, services, Stripe setup commands, payments or deployment
+commands have run for this change.
 
 The owner requests homeowner packages with fixed technician maintenance hours,
 payment collected immediately for the initial package, and a new checkout for
@@ -65,9 +66,15 @@ availability, change service areas or bypass existing booking/consent gates.
 
 - `/pricing` and the homepage package section show 3/5/10-hour cards, extra-hour
   rates, sandbox/draft labels and an interactive separate-payment calculator.
-- `/billing` requires the existing signed-in/current-factor MFA identity. Login,
-  signup and MFA preserve the billing destination. It shows the package, monthly
-  hours used/left, purchased hours used/left, add-hours checkout and histories.
+- Anonymous `/billing`, or `/billing?guest=1` for anyone, offers hosted Stripe
+  sandbox subscription checkout without login, signup or MFA. Pricing package
+  links open this guest flow. Guests accept the displayed monthly test price;
+  test payments create no customer account, account hours or appointment.
+  Stripe collects test contact/payment details. Manage these test subscriptions
+  in the Stripe sandbox; no guest account portal or history is provided.
+- Signed-in `/billing` retains the existing current-factor MFA identity and
+  owned package, monthly hours used/left, purchased hours used/left, add-hours
+  checkout and histories. Login, signup and MFA preserve the billing destination.
 - The portal supports payment methods, invoice history and cancellation at period
   end. Mid-period tier switching is disabled to prevent resetting the included
   allowance through Stripe price changes. After cancellation finishes, customers
@@ -115,7 +122,9 @@ used and can be removed from existing environments after deploying this change.
 No new migration is required for automatic business resolution; the original
 billing migration 0020 is still required. The web server needs its existing
 `NEXT_PUBLIC_API_BASE_URL` and server-only `CUSTOMER_PORTAL_SECRET`; no Stripe
-secret or publishable key is exposed to the browser. Set the API `WEB_ORIGIN` to
+secret or publishable key is exposed to the browser. Guest checkout and public
+pricing only require `NEXT_PUBLIC_API_BASE_URL` on the web server; they do not
+use a customer cookie or the portal secret. Set the API `WEB_ORIGIN` to
 the intended website origin for Checkout and portal return URLs.
 
 Install the Python dependency and apply migration 0020 before serving the new
@@ -180,6 +189,24 @@ Existing development/privacy/customer identity restrictions remain in force.
 
 ## Unknown-result recovery
 
+Guest checkout uses a separate public `/api/v1/billing/guest-checkout` endpoint
+and the same sandbox/configured-price/consent checks. Its web proxy requires a
+same-origin JSON POST and forwards no customer authorization. No authenticated
+status, history, checkout, top-up, portal or cancellation endpoint is made public.
+Guest Stripe objects carry a guest marker and no application account binding;
+signed marked events, including expired sessions without a customer, skip account
+projection. Other events for these unbound customers cannot credit an account.
+
+Guest attempts save their request UUID and original timestamp in tab storage
+before the Stripe call. Retries reuse the UUID; requests older than 23 hours or
+more than a minute in the future are rejected. This is a demo retry aid, not a
+durable account reservation. Clearing storage, using another tab or deliberately
+starting a separate test can create additional sandbox subscriptions. Review
+previous attempts in Stripe first. Canceling Checkout preserves the saved attempt
+for retry. The return message reports only a return from Stripe, never verified
+payment or credited hours. Guest checkout adds no application schema or settings;
+existing enabled sandbox billing configuration remains required.
+
 Customer creation, initial checkout and extra-hours checkout reserve durable
 request identities before their respective provider writes. Retries use the same
 Stripe idempotency keys. After 23 hours an unbound write is held for reconciliation
@@ -207,7 +234,7 @@ Run these from the repository root only when you choose to verify:
 
 ```sh
 APP_ENVIRONMENT=test python -m pytest tests/test_billing.py
-npm run test:web -- src/features/billing/contracts.test.ts src/features/customer/auth-continuation.test.ts
+npm run test:web -- 'src/app/api/billing/[...path]/route.test.ts' src/app/billing/page.test.ts src/features/billing/contracts.test.ts src/features/customer/auth-continuation.test.ts
 npm run verify:web
 python -m ruff check apps/backend/src/insurance_operations/billing apps/backend/src/insurance_operations/database/models/billing.py tests/test_billing.py tests/database/test_billing.py migrations/versions/20261108_0020_billing.py
 python -m ruff format --check apps/backend/src/insurance_operations/billing apps/backend/src/insurance_operations/database/models/billing.py tests/test_billing.py tests/database/test_billing.py migrations/versions/20261108_0020_billing.py
@@ -229,8 +256,16 @@ Manual acceptance, still pending:
    disabling. Refresh/page navigation must not flash invented balances.
 2. With `BILLING_MERCHANT_AGENCY_ID` unset, enable billing with the sandbox
    settings above. Confirm startup and `/api/v1/billing/plans` reports
-   `checkout_enabled=true`. Anonymous `/billing` → sign-in/signup → MFA →
-   `/billing`. Confirm billing resolves the account's existing business. Another
+   `checkout_enabled=true`. In a fresh signed-out browser, `/pricing` → package
+   → `/billing?guest=1` must open test packages without login/signup/MFA. Accept
+   the monthly test price and complete a sandbox payment. Check Stripe's test
+   session/subscription and verify no account hours or appointments are created.
+   Cancel then retry the same plan; simulate a lost response and retry with the
+   same request ID. Check disabled billing, stale/changed-price requests, declines,
+   return copy and cross-origin POST rejection. Test signed-in guest mode too.
+   Sign in → MFA → `/billing` must still show owned billing; signed-out status,
+   history, top-up, account checkout, refresh and portal requests stay rejected.
+   Confirm billing resolves the account's existing business. Another
    account or business must not see, cancel or spend the first homeowner's hours;
    administrator labor entries must reject another business's appointment.
 3. Buy a package with Stripe test card `4242 4242 4242 4242`, a future expiry and

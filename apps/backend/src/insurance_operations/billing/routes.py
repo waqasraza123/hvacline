@@ -1,5 +1,6 @@
 import secrets
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -16,12 +17,18 @@ from insurance_operations.billing.schemas import (
     BillingRead,
     CatalogRead,
     CheckoutCreate,
+    GuestCheckoutCreate,
     LaborCreate,
     LaborRead,
     RedirectRead,
     TopUpCreate,
 )
-from insurance_operations.billing.service import BillingService, catalog_response
+from insurance_operations.billing.service import (
+    REPLAY_WINDOW,
+    BillingService,
+    catalog_response,
+    stripe_url,
+)
 from insurance_operations.billing.settings import BillingSettings
 from insurance_operations.database.models.customer_account import CustomerAccount
 from insurance_operations.settings import ApiSettings
@@ -37,6 +44,30 @@ def create_billing_public_router(
     def plans(response: Response) -> CatalogRead:
         response.headers["Cache-Control"] = "no-store"
         return catalog_response(settings)
+
+    @router.post("/guest-checkout", response_model=RedirectRead)
+    def guest_checkout(data: GuestCheckoutCreate, response: Response) -> RedirectRead:
+        response.headers["Cache-Control"] = "no-store"
+        age = datetime.now(UTC) - data.requested_at
+        if age < -timedelta(minutes=1) or age >= REPLAY_WINDOW:
+            raise billing_error(
+                409,
+                "guest_checkout_expired",
+                "This test request is too old to retry safely. "
+                "Review previous attempts in the Stripe sandbox before a new test.",
+            )
+        if data.accepted_amount != PLANS[data.plan].amount:
+            raise billing_error(
+                409,
+                "package_price_changed",
+                "Refresh and review the current package price.",
+            )
+        remote = StripeGateway(settings).guest_checkout(data.plan, data.request_id)
+        if remote.get("livemode") is not False:
+            raise billing_error(
+                502, "billing_mode_mismatch", "Only sandbox checkout is supported."
+            )
+        return RedirectRead(url=stripe_url(remote.get("url"), "checkout"))
 
     @router.post("/webhook")
     async def webhook(request: Request) -> dict[str, bool]:

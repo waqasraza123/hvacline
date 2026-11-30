@@ -12,11 +12,13 @@ export function PlanCards({
   onChoose,
   busy,
   disabled = false,
+  guest = false,
 }: {
   plans: Plan[];
   onChoose?: (plan: Plan) => void;
   busy?: string;
   disabled?: boolean;
+  guest?: boolean;
 }) {
   return (
     <div className={styles.plans}>
@@ -49,10 +51,21 @@ export function PlanCards({
             </strong>
           </div>
           <ul className={styles.features}>
-            <li>Package hours available after payment</li>
-            <li>Add extra hours whenever you need them</li>
-            <li>Separate checkout for each add-on</li>
-            <li>Clear balance and service history</li>
+            {guest ? (
+              <>
+                <li>No login or signup required</li>
+                <li>Hosted Stripe test checkout</li>
+                <li>No real money collected</li>
+                <li>Demo only · no account hours credited</li>
+              </>
+            ) : (
+              <>
+                <li>Package hours available after payment</li>
+                <li>Add extra hours whenever you need them</li>
+                <li>Separate checkout for each add-on</li>
+                <li>Clear balance and service history</li>
+              </>
+            )}
           </ul>
           {onChoose ? (
             <button
@@ -63,16 +76,18 @@ export function PlanCards({
               {busy === plan.key ? (
                 <LoadingSpinner label="Opening test checkout…" />
               ) : (
-                `Choose ${plan.name} →`
+                `${guest ? "Test" : "Choose"} ${plan.name} →`
               )}
             </button>
           ) : (
-            <Link className={styles.primary} href="/billing">
+            <Link className={styles.primary} href="/billing?guest=1">
               Explore {plan.name} <span aria-hidden="true">↗</span>
             </Link>
           )}
           <small className={styles.cardFoot}>
-            Monthly package. Cancel future renewals in your portal.
+            {guest
+              ? "Test subscription. Manage it in the Stripe sandbox."
+              : "Monthly package. Cancel future renewals in your portal."}
           </small>
         </article>
       ))}

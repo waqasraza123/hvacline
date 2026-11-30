@@ -16,7 +16,13 @@ export const maxDuration = 60;
 async function handle(request: NextRequest, context: Context) {
   try {
     const path = (await context.params).path.join("/");
-    if (request.method === "GET" && path === "plans") {
+    const publicRequest =
+      (request.method === "GET" && path === "plans") ||
+      (request.method === "POST" && path === "guest-checkout");
+    if (publicRequest) {
+      if (request.method === "POST") requireSameOrigin(request);
+      const body =
+        request.method === "POST" ? await requestBody(request) : undefined;
       const raw = process.env.NEXT_PUBLIC_API_BASE_URL;
       if (!raw)
         throw new CustomerBackendError(
@@ -38,11 +44,14 @@ async function handle(request: NextRequest, context: Context) {
         );
       }
       const response = await fetch(
-        `${base.toString().replace(/\/$/, "")}/api/v1/billing/plans`,
+        `${base.toString().replace(/\/$/, "")}/api/v1/billing/${path}`,
         {
+          method: request.method,
+          body,
+          headers: { "Content-Type": "application/json" },
           cache: "no-store",
           redirect: "error",
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(path === "plans" ? 15_000 : 55_000),
         },
       );
       return forwardResponse(response, await response.text());

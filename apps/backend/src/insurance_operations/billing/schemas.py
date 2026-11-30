@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from insurance_operations.billing.catalog import PaidPlanKey, PlanKey
 
@@ -38,6 +38,10 @@ class CheckoutCreate(BaseModel):
         if value is not True:
             raise ValueError("Explicit confirmation is required")
         return value
+
+
+class GuestCheckoutCreate(CheckoutCreate):
+    requested_at: AwareDatetime
 
 
 class RedirectRead(BaseModel):

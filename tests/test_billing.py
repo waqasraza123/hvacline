@@ -4,7 +4,7 @@ import hmac
 import json
 import time
 from datetime import UTC, datetime, timedelta
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 from uuid import uuid4
 
 import pytest
@@ -15,7 +15,10 @@ from pydantic import SecretStr, ValidationError
 from insurance_operations.actors import ActorContext
 from insurance_operations.billing.catalog import PLANS
 from insurance_operations.billing.gateway import StripeGateway
-from insurance_operations.billing.routes import create_billing_admin_router
+from insurance_operations.billing.routes import (
+    create_billing_admin_router,
+    create_billing_public_router,
+)
 from insurance_operations.billing.schemas import CheckoutCreate, LaborRead, TopUpCreate
 from insurance_operations.billing.service import BillingService, stripe_url
 from insurance_operations.billing.settings import BillingSettings
@@ -87,6 +90,164 @@ def test_billing_can_be_enabled_without_a_manual_business_id() -> None:
         stripe_portal_configuration_id="bpc_synthetic",
     )
     assert StripeGateway(settings).ready
+
+
+def test_guest_checkout_needs_no_identity_and_rejects_invalid_purchases(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gateway = Mock()
+    gateway.guest_checkout.return_value = {
+        "livemode": False,
+        "url": "https://checkout.stripe.com/c/pay/cs_test_guest",
+    }
+    monkeypatch.setattr(
+        "insurance_operations.billing.routes.StripeGateway",
+        Mock(return_value=gateway),
+    )
+    sessions = Mock()
+    application = FastAPI()
+    application.add_exception_handler(ApiError, api_error_handler)
+    application.include_router(
+        create_billing_public_router(billing_settings(), sessions)
+    )
+    request_id = uuid4()
+    body = {
+        "request_id": str(request_id),
+        "requested_at": datetime.now(UTC).isoformat(),
+        "plan": "essential",
+        "accepted_amount": PLANS["essential"].amount,
+        "explicit_confirmation": True,
+    }
+
+    async def requests() -> None:
+        async with AsyncClient(
+            transport=ASGITransport(app=application), base_url="http://test"
+        ) as client:
+            path = "/api/v1/billing/guest-checkout"
+            for changes, status in (
+                ({"accepted_amount": 1}, 409),
+                ({"explicit_confirmation": False}, 422),
+                ({"plan": "none"}, 422),
+                ({"customer_id": "cus_other"}, 422),
+                ({"requested_at": datetime.now().isoformat()}, 422),
+                (
+                    {
+                        "requested_at": (
+                            datetime.now(UTC) - timedelta(hours=24)
+                        ).isoformat()
+                    },
+                    409,
+                ),
+                (
+                    {
+                        "requested_at": (
+                            datetime.now(UTC) + timedelta(minutes=2)
+                        ).isoformat()
+                    },
+                    409,
+                ),
+            ):
+                rejected = await client.post(path, json={**body, **changes})
+                assert rejected.status_code == status
+                gateway.guest_checkout.assert_not_called()
+            for _ in range(2):
+                accepted = await client.post(path, json=body)
+                assert accepted.status_code == 200
+                assert accepted.json() == {
+                    "url": "https://checkout.stripe.com/c/pay/cs_test_guest"
+                }
+                assert accepted.headers["cache-control"] == "no-store"
+                gateway.guest_checkout.assert_called_with("essential", request_id)
+            for remote in (
+                {"livemode": True, "url": "https://checkout.stripe.com/pay"},
+                {"livemode": False, "url": "https://other.example/pay"},
+            ):
+                gateway.guest_checkout.return_value = remote
+                rejected = await client.post(path, json=body)
+                assert rejected.status_code == 502
+            sessions.assert_not_called()
+
+    asyncio.run(requests())
+
+
+def test_guest_gateway_keeps_price_mode_and_account_isolation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = billing_settings(
+        billing_enabled=True,
+        stripe_secret_key="sk_test_synthetic",
+        stripe_webhook_secret="whsec_synthetic",
+        stripe_product_id="prod_synthetic",
+        stripe_essential_price_id="price_essential",
+        stripe_comfort_price_id="price_comfort",
+        stripe_complete_price_id="price_complete",
+        stripe_portal_configuration_id="bpc_synthetic",
+    )
+    gateway = StripeGateway(settings)
+    context = MagicMock()
+    client = context.__enter__.return_value
+    price = Mock(
+        livemode=False,
+        active=True,
+        product="prod_synthetic",
+        currency="usd",
+        unit_amount=PLANS["essential"].amount,
+        recurring=Mock(interval="month", interval_count=1, usage_type="licensed"),
+        billing_scheme="per_unit",
+    )
+    client.v1.prices.retrieve.return_value = price
+    monkeypatch.setattr(gateway, "client", Mock(return_value=context))
+    request_id = uuid4()
+    for _ in range(2):
+        gateway.guest_checkout("essential", request_id)
+        parameters = client.v1.checkout.sessions.create.call_args.args[0]
+        assert parameters["mode"] == "subscription"
+        assert parameters["line_items"] == [{"price": "price_essential", "quantity": 1}]
+        assert "customer" not in parameters
+        assert "client_reference_id" not in parameters
+        assert "hvacline_account_id" not in parameters["metadata"]
+        subscription_metadata = parameters["subscription_data"]["metadata"]
+        assert subscription_metadata["hvacline_guest_checkout"] == "true"
+        assert "hvacline_account_id" not in subscription_metadata
+        assert parameters["success_url"].endswith(
+            "/billing?guest=1&guest_checkout=returned"
+        )
+        assert client.v1.checkout.sessions.create.call_args.kwargs["options"] == {
+            "idempotency_key": f"hvacline:guest-checkout:{request_id}"
+        }
+    client.v1.checkout.sessions.create.reset_mock()
+    price.livemode = True
+    with pytest.raises(ApiError):
+        gateway.guest_checkout("essential", uuid4())
+    client.v1.checkout.sessions.create.assert_not_called()
+    disabled = StripeGateway(billing_settings())
+    disabled_client = Mock()
+    monkeypatch.setattr(disabled, "client", disabled_client)
+    with pytest.raises(ApiError):
+        disabled.guest_checkout("essential", uuid4())
+    disabled_client.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "event_type", ["checkout.session.expired", "customer.subscription.created"]
+)
+def test_guest_webhooks_skip_account_projection(event_type: str) -> None:
+    sessions = Mock()
+    service = BillingService(sessions, billing_settings(), Mock())
+    event = {
+        "livemode": False,
+        "type": event_type,
+        "data": {
+            "object": {
+                "customer": None,
+                "metadata": {"hvacline_guest_checkout": "true"},
+            }
+        },
+    }
+    service.receive_event(event)
+    sessions.assert_not_called()
+    with pytest.raises(ApiError):
+        service.receive_event({**event, "livemode": True})
 
 
 def test_labor_uses_authenticated_business_and_requires_admin_token(

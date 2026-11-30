@@ -116,6 +116,25 @@ class StripeGateway:
     def checkout(
         self, customer_id: str, plan: PaidPlanKey, request_id: UUID, account_id: UUID
     ) -> StripeData:
+        return self._subscription_checkout(
+            plan, request_id, customer_id=customer_id, account_id=account_id
+        )
+
+    def guest_checkout(self, plan: PaidPlanKey, request_id: UUID) -> StripeData:
+        if not self.ready:
+            raise billing_error(
+                503, "billing_unavailable", "Test checkout is not available yet."
+            )
+        return self._subscription_checkout(plan, request_id)
+
+    def _subscription_checkout(
+        self,
+        plan: PaidPlanKey,
+        request_id: UUID,
+        *,
+        customer_id: str | None = None,
+        account_id: UUID | None = None,
+    ) -> StripeData:
         origin = self.settings.web_origin.rstrip("/")
         with self.client() as client:
             price = client.v1.prices.retrieve(self.price(plan))
@@ -140,23 +159,34 @@ class StripeGateway:
                 )
             parameters: CardCheckoutParams = {
                 "mode": "subscription",
-                "customer": customer_id,
                 "payment_method_types": ["card"],
-                "client_reference_id": str(account_id),
                 "line_items": [{"price": self.price(plan), "quantity": 1}],
                 "adaptive_pricing": {"enabled": False},
-                "subscription_data": {
-                    "metadata": {"hvacline_account_id": str(account_id)}
-                },
-                "metadata": {"hvacline_account_id": str(account_id), "plan": plan},
                 "success_url": f"{origin}/billing?checkout=success",
                 "cancel_url": f"{origin}/billing?checkout=canceled",
             }
+            if customer_id is not None and account_id is not None:
+                parameters.update(
+                    customer=customer_id,
+                    client_reference_id=str(account_id),
+                    subscription_data={
+                        "metadata": {"hvacline_account_id": str(account_id)}
+                    },
+                    metadata={"hvacline_account_id": str(account_id), "plan": plan},
+                )
+                key = f"hvacline:checkout:{account_id}:{request_id}"
+            else:
+                metadata = {"hvacline_guest_checkout": "true", "plan": plan}
+                parameters.update(
+                    metadata=metadata,
+                    subscription_data={"metadata": metadata},
+                    success_url=f"{origin}/billing?guest=1&guest_checkout=returned",
+                    cancel_url=f"{origin}/billing?guest=1&guest_checkout=canceled",
+                )
+                key = f"hvacline:guest-checkout:{request_id}"
             result = client.v1.checkout.sessions.create(
                 parameters,
-                options={
-                    "idempotency_key": f"hvacline:checkout:{account_id}:{request_id}"
-                },
+                options={"idempotency_key": key},
             )
             return result.to_dict()
 

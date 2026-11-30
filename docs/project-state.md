@@ -1,3 +1,18 @@
+## Public Stripe sandbox checkout — source UNVERIFIED — 2026-11-30
+
+Owner requested checkout testing without login. Anonymous `/billing` and public
+`/billing?guest=1` now offer guest sandbox subscription checkout with explicit
+price acceptance, validated configured test prices/redirects and separate Stripe
+idempotency keys. Pricing links open guest mode. Guest objects have no application
+account binding or credited hours; signed-in billing/history/top-ups/portal retain
+session/MFA ownership. Guest retries use tab storage and a 23-hour timestamp gate;
+these are not durable account reservations. No new schema/settings. Existing
+enabled sandbox billing configuration is required. No verification commands,
+services, migrations, provider calls or deployment commands ran. Acceptance
+remains UNVERIFIED. Owner authorized publication to main with hooks disabled and
+existing [skip ci] [skip render] markers. Publication outcome: local session.
+Exact owner commands/manual checks: docs/maintenance-billing.md.
+
 ## Homepage audit presentation update — source UNVERIFIED — 2026-11-29
 
 Owner requested removing the quoted production-verdict block and findings

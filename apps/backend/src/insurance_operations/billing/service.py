@@ -562,6 +562,12 @@ class BillingService:
         if event_type not in SUBSCRIPTION_EVENTS:
             return
         data = event.get("data", {}).get("object", {})
+        metadata = data.get("metadata")
+        if (
+            isinstance(metadata, dict)
+            and metadata.get("hvacline_guest_checkout") == "true"
+        ):
+            return
         if event_type == "charge.dispute.created":
             charge = data.get("charge")
             if not isinstance(charge, str) or not charge.startswith("ch_"):
