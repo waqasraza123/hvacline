@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { DashboardTable } from "@/features/operations/dashboard-table";
 import { parseGhlDemo } from "./demo-contracts";
+import { GhlTrialDialog } from "@/features/ghl-trial/dialog";
 import type { GhlDemoView } from "./demo-contracts";
 import styles from "./demo.module.css";
 
@@ -92,6 +93,7 @@ export function GhlDemo({ apiBaseUrl }: { apiBaseUrl: string }) {
         </button>
       </div>
       <div aria-live="polite">
+        <GhlTrialDialog />
         {view?.state === "disabled" && (
           <p className="empty-state">
             The live GoHighLevel demo is not connected yet.

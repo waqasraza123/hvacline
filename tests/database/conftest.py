@@ -15,6 +15,8 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 def clear_disposable_conversations(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
+        if inspect(connection).has_table("ghl_trial_sessions"):
+            connection.execute(text("TRUNCATE TABLE ghl_trial_bookings, ghl_trial_sessions, ghl_trial_daily"))
         if inspect(connection).has_table("customer_phone_access"):
             connection.execute(text("TRUNCATE TABLE customer_phone_access"))
         if inspect(connection).has_table("workspace_businesses"):

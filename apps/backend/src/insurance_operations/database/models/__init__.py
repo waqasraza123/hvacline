@@ -52,6 +52,7 @@ from insurance_operations.database.models.homepage_chat import (
     HomepageChatDailyUsage,
     HomepageChatVisitor,
 )
+from insurance_operations.database.models.ghl_trial import GhlTrialBooking, GhlTrialDaily, GhlTrialSession
 from insurance_operations.database.models.hvac import (
     Appointment,
     BusinessSchedule,
@@ -118,6 +119,9 @@ class TableOwnership:
 
 
 TABLE_OWNERSHIP = {
+    "ghl_trial_sessions": TableOwnership(module="ghl_trial", agency_column=None),
+    "ghl_trial_bookings": TableOwnership(module="ghl_trial", agency_column=None),
+    "ghl_trial_daily": TableOwnership(module="ghl_trial", agency_column=None),
     "customer_phone_access": TableOwnership(module="phone_access", agency_column="agency_id"),
     "workspace_businesses": TableOwnership(module="workspace", agency_column="agency_id"),
     "workspace_invitations": TableOwnership(module="workspace", agency_column="agency_id"),
@@ -261,6 +265,9 @@ TABLE_OWNERSHIP = {
 }
 
 __all__ = [
+    "GhlTrialBooking",
+    "GhlTrialDaily",
+    "GhlTrialSession",
     "RecoveryGrant",
     "RecoveryWebhook",
     "RecoveryAiConnection",

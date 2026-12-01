@@ -38,6 +38,9 @@ from insurance_operations.settings import (
 )
 
 EXPECTED_TABLES = {
+    "ghl_trial_sessions",
+    "ghl_trial_bookings",
+    "ghl_trial_daily",
     "customer_phone_access",
     "workspace_businesses", "workspace_credentials", "workspace_sessions", "workspace_invitations", "workspace_login_limits",
     "staff_alert_policies",
@@ -105,6 +108,18 @@ EXPECTED_TABLES = {
 }
 
 EXPECTED_COLUMNS = {
+    "ghl_trial_sessions": {
+        "id", "token_hash", "state", "created_at", "expires_at", "oauth_state_hash",
+        "oauth_expires_at", "credential", "credential_expires_at", "company_id",
+        "location_id", "location_name", "timezone", "connected_at", "completed_at",
+        "window_started_at", "requests", "blocked_until",
+    },
+    "ghl_trial_bookings": {
+        "id", "session_id", "request_id", "fingerprint", "state", "calendar_id",
+        "calendar_name", "starts_at", "ends_at", "contact_id", "appointment_id",
+        "error_code", "created_at",
+    },
+    "ghl_trial_daily": {"day", "started", "connected", "booked", "completed"},
     "billing_accounts": {
         "account_id",
         "agency_id",

@@ -1,3 +1,40 @@
+## Visitor-owned GHL trial publication authorized — UNVERIFIED — 2026-12-01
+
+Owner requests pushing the implemented trial to main. Local and remote main
+start at61d182914d09e6d8be5fefbd64b9926e716192da. Publish scoped source,
+unexecuted regressions, forward migration0032 and setup/memory notes using
+hooks disabled, [skip ci] [skip render] and a normal non-force push. No tests,
+linters/type checks/builds/migrations/services/providers/activation/deployment
+commands are authorized by publication. Trial remains disabled by default,
+migration0032 UNAPPLIED and runtime/security/visual acceptance UNVERIFIED.
+Owner setup/checks: docs/gohighlevel-trial.md. Publication outcome: local handoff.
+
+## Visitor-owned GHL booking trial — source UNVERIFIED — 2026-12-01
+
+Owner selected a no-signup OAuth demo with a simple booking form, one test
+appointment and a final popup inviting contact with the developer on Upwork.
+Source adds homepage/public-GHL entry points, popup/same-tab continuation,
+independent visitor sessions/proxy, browser-bound single-use approval state,
+encrypted temporary access, installed-location selection, live GHL availability
+and explicit confirmation/readback. It uses no development actor, shared demo
+credential, workspace provisioning or local HVAC appointment. Durable creation
+intent and session coordination prevent blind repeat writes; uncertain results
+retain their reference and allow read-only appointment reconciliation.
+
+Migration20261201_0032 after0031 adds three isolated trial tables; UNAPPLIED.
+New API/worker trial flag defaults off; separate OAuth/portal/encryption settings
+are required. Refresh tokens are discarded. Credentials clear after verified
+success/disconnect/expiry cleanup; GHL records and app installation remain.
+Existing job runner handles bounded cleanup; aggregate counters contain no
+contact identities. No signup/pricing/contact-form/Upwork-profile redirect added.
+
+Added unexecuted provider/API/database/proxy/contract regressions. Only source
+inspection and formatting edits ran: no tests/builds/linters/type checks,
+migrations/services/live providers/commits/pushes/deployments. Runtime/security/
+visual acceptance remains UNVERIFIED. Setup, exact owner commands, manual
+acceptance, GHL distribution limits and conversion-measurement boundaries:
+docs/gohighlevel-trial.md. Active local handoff is in current-session.
+
 ## Public Stripe sandbox checkout — source UNVERIFIED — 2026-11-30
 
 Owner requested checkout testing without login. Anonymous `/billing` and public

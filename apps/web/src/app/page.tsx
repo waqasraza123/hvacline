@@ -13,6 +13,7 @@ import {
   OutboundDemoTrigger,
 } from "@/features/outbound-demo/outbound-demo-dialog";
 import { HomepageChat } from "@/features/homepage-chat/homepage-chat";
+import { GhlTrialDialog } from "@/features/ghl-trial/dialog";
 import { ImplementationAudit } from "@/features/implementation-audit/implementation-audit";
 import "./product.css";
 import "@/features/outbound-demo/outbound-demo.css";
@@ -70,6 +71,7 @@ export default function Home() {
                 </a>
               </p>
               <div className="hero-contact-options">
+                <GhlTrialDialog className="product-text-link" />
                 <OutboundDemoTrigger className="product-text-link">
                   Request a demo call
                 </OutboundDemoTrigger>

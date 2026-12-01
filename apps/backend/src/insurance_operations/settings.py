@@ -213,6 +213,15 @@ class DatabaseSettings(DatabaseConnectionSettings):
     worker_poll_seconds: int = Field(default=30, ge=5, le=60)
     ghl_enabled: bool = False
     ghl_token_encryption_key: SecretStr | None = None
+    ghl_trial_enabled: bool = False
+    ghl_trial_token_encryption_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def validate_ghl_trial_storage(self) -> Self:
+        from insurance_operations.ghl_trial.configuration import validate_storage
+
+        validate_storage(self)
+        return self
 
     @model_validator(mode="after")
     def validate_ghl_integration(self) -> Self:
@@ -327,6 +336,20 @@ class DatabaseSettings(DatabaseConnectionSettings):
 
 
 class ApiSettings(DatabaseSettings):
+    ghl_trial_client_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]{1,200}$")
+    ghl_trial_app_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,200}$")
+    ghl_trial_client_secret: SecretStr | None = None
+    ghl_trial_redirect_uri: str | None = None
+    ghl_trial_portal_secret: SecretStr | None = None
+    ghl_trial_daily_limit: int = Field(default=100, ge=1, le=1000)
+
+    @model_validator(mode="after")
+    def validate_ghl_trial_api(self) -> Self:
+        from insurance_operations.ghl_trial.configuration import validate_api
+
+        validate_api(self)
+        return self
+
     ghl_demo_enabled: bool = False
     ghl_demo_fictional_data_only: bool = False
     ghl_demo_location_id: str | None = None

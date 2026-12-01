@@ -35,6 +35,7 @@ it("renders broader business positioning beside the existing hero badges and pri
   expect(html).toContain("Customer-controlled · Preview");
   expect(html).toContain("<strong>GoHighLevel</strong>");
   expect(html).toContain("CRM sync · Preview");
+  expect(html).toContain("Connect your own GHL account");
   expect(html).toContain(
     'aria-label="Voice, multilingual, memory, CRM, account and payment features"',
   );
