@@ -71,7 +71,7 @@ export default function Home() {
                 </a>
               </p>
               <div className="hero-contact-options">
-                <GhlTrialDialog className="product-text-link" />
+                <GhlTrialDialog />
                 <OutboundDemoTrigger className="product-text-link">
                   Request a demo call
                 </OutboundDemoTrigger>

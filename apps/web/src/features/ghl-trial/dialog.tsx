@@ -256,8 +256,21 @@ export function GhlTrialDialog({
       open={open}
       onOpenChange={(value) => (value ? openDemo() : setOpen(false))}
     >
-      <Dialog.Trigger className={className ?? styles.trigger}>
-        <ProductIcon name="calendar" /> Connect your own GHL account
+      <Dialog.Trigger
+        className={[styles.trigger, className].filter(Boolean).join(" ")}
+      >
+        <span className={styles.triggerIcon}>
+          <ProductIcon name="calendar" />
+        </span>
+        <span className={styles.triggerCopy}>
+          <span className={styles.triggerLabel}>
+            Connect your own GHL account
+          </span>
+          <span className={styles.triggerHint}>
+            Try a real booking · No signup required
+          </span>
+        </span>
+        <ProductIcon name="arrow" className={styles.triggerArrow} />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />

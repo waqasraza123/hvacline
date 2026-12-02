@@ -21,17 +21,20 @@ const links = [
     description: "Maintenance packages",
   },
   {
-    href: "/ai-lead-recovery",
-    label: "AI Recovery",
-    description: "Try the interactive lead recovery demo",
+    href: "/dashboard/integrations/gohighlevel",
+    label: "GoHighLevel",
+    description: "Explore CRM sync and calendar booking",
   },
 ] as const;
 
 export function HeaderNavigation() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const activeHref = links.find((link) => link.href === pathname ||
-    (link.href === "/dashboard" && pathname.startsWith("/dashboard/")))?.href;
+  const activeHref = links
+    .filter(
+      (link) => pathname === link.href || pathname.startsWith(`${link.href}/`),
+    )
+    .sort((left, right) => right.href.length - left.href.length)[0]?.href;
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1121px)");
     const closeOnDesktop = () => {
@@ -101,8 +104,8 @@ export function HeaderNavigation() {
               Find your next step.
             </Dialog.Title>
             <Dialog.Description className={styles.description}>
-              Explore AI lead recovery, view maintenance packages or open your
-              workspace.
+              Explore GoHighLevel, view maintenance packages or open your
+              dashboard.
             </Dialog.Description>
             <nav className={styles.mobile} aria-label="Mobile navigation">
               {links.map((link, index) => (
