@@ -92,7 +92,7 @@ export const auditedFeatures: readonly AuditedFeature[] = [
     grade: "partial",
     implemented: "Password signup/sign-in, mandatory authenticator enrollment, customer recovery codes, sessions and owned appointment views/actions.",
     safeguards: "Password hashing, encrypted MFA factors, replay controls, throttles, hashed session tokens and HttpOnly browser cookies.",
-    limitation: "The customer portal is development-only and bound to one configured business. Web logout can report success without server revocation (AUD-02). Customer MFA recovery does not provide staff recovery.",
+    limitation: "The customer portal is development-only and bound to one configured business. Web logout can report success without server revocation. Customer MFA recovery does not provide staff recovery.",
     evidence: [
       { path: "apps/backend/src/insurance_operations/customer_access/service.py", label: "Customer identity" },
       { path: "apps/backend/src/insurance_operations/customer_access/mfa.py", label: "MFA lifecycle" },

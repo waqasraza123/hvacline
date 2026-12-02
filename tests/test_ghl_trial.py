@@ -42,7 +42,7 @@ def test_trial_is_independent_of_development_identity_and_requires_configuration
         )
     with pytest.raises(ValidationError, match="REDIRECT_URI"):
         trial_settings(
-            ghl_trial_redirect_uri="https://foreign.example/api/ghl-trial/callback"
+            ghl_trial_redirect_uri="https://foreign.example/api/integrations/calendar/callback"
         )
     assert not trial_settings(
         ghl_trial_enabled=False, ghl_trial_client_id=None
@@ -116,7 +116,7 @@ def test_oauth_exchange_uses_form_encoding_and_does_not_retain_refresh_tokens() 
             code="synthetic-code",
             client_id="synthetic-client",
             client_secret="synthetic-secret",
-            redirect_uri="https://hvacline.example/api/ghl-trial/callback",
+            redirect_uri="https://hvacline.example/api/integrations/calendar/callback",
         )
     assert "refresh_token" not in credential.model_dump()
     assert "synthetic-access-token" not in repr(credential)

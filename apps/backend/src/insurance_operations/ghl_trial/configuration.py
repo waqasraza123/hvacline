@@ -19,7 +19,7 @@ SCOPES = frozenset(
     }
 )
 INSTALL_SCOPES = SCOPES | {"oauth.readonly", "oauth.write"}
-CALLBACK_PATH = "/api/ghl-trial/callback"
+CALLBACK_PATH = "/api/integrations/calendar/callback"
 
 
 def validate_storage(settings: DatabaseSettings) -> None:
@@ -86,5 +86,5 @@ def validate_api(settings: ApiSettings) -> None:
     ):
         raise ValueError(
             "GHL_TRIAL_REDIRECT_URI must be the website origin plus "
-            "/api/ghl-trial/callback over HTTPS"
+            "/api/integrations/calendar/callback over HTTPS"
         )

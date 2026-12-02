@@ -13,7 +13,10 @@ beforeEach(() => {
     "GHL_TRIAL_PORTAL_SECRET",
     "synthetic-trial-portal-key-at-least-32-characters",
   );
-  vi.stubEnv("GHL_TRIAL_REDIRECT_URI", `${origin}/api/ghl-trial/callback`);
+  vi.stubEnv(
+    "GHL_TRIAL_REDIRECT_URI",
+    `${origin}/api/integrations/calendar/callback`,
+  );
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -104,7 +107,7 @@ it("handles OAuth on the server and removes codes from the returned page", async
   fetcher.mockResolvedValue(Response.json({ state: "CONNECTED" }));
   const state = "v".repeat(43);
   const request = new NextRequest(
-    `${origin}/api/ghl-trial/callback?${new URLSearchParams({ state, code: "synthetic-authorization-code" })}`,
+    `${origin}/api/integrations/calendar/callback?${new URLSearchParams({ state, code: "synthetic-authorization-code" })}`,
     { headers: { Cookie: `${TRIAL_COOKIE}=${token}` } },
   );
   const response = await handleTrialCallback(request);
@@ -133,7 +136,7 @@ it("handles OAuth on the server and removes codes from the returned page", async
 it("fails closed for callback cookies, state, or origin that do not match", async () => {
   const response = await handleTrialCallback(
     new NextRequest(
-      `https://foreign.example/api/ghl-trial/callback?state=${"v".repeat(43)}&code=synthetic`,
+      `https://foreign.example/api/integrations/calendar/callback?state=${"v".repeat(43)}&code=synthetic`,
       { headers: { Cookie: `${TRIAL_COOKIE}=${token}` } },
     ),
   );

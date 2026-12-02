@@ -1,3 +1,66 @@
+## All pending callback/audit changes publication authorized — 2026-12-02
+
+Owner explicitly requests pushing all changes to main. Local and remote main
+match918341e5c06e386b7f24ca9f55ede2603968cc20. Publish the neutral OAuth
+callback route/configuration/examples/regression inputs, assessment-only homepage
+presentation and current migration/setup documentation. Use hooks disabled,
+[skip ci] [skip render] and a normal non-force push; preserve existing history.
+No tests/builds/linters/type checks/services/providers/hosting changes or deployment
+commands are authorized by publication. Configured Neon is already at0032;
+trial activation and runtime/security/visual acceptance remain separate owner
+steps. Exact setup/checks: docs/gohighlevel-trial.md and
+docs/implementation-audit.md. Publication outcome belongs in local session notes.
+
+## Neutral visitor OAuth callback — source UNVERIFIED — 2026-12-02
+
+Owner reported Marketplace rejecting a HighLevel-branded redirect. Canonical
+external callback is now /api/integrations/calendar/callback on the configured
+website origin. Source moves the Next.js callback route and updates API path
+validation, environment examples, existing regression inputs and setup guide.
+Both API/frontend GHL_TRIAL_REDIRECT_URI values must match the registered URL;
+deploy both compatible sources before acceptance. Server-only integration paths
+and credential names retain their contracts. No schema/secret/flag change.
+
+Source inspection/formatting edits only; no tests/builds/linters/type checks,
+services, provider calls, migration, hosting changes or deployment executed.
+Runtime/provider/visual acceptance UNVERIFIED; changes remain local. Owner
+commands and manual callback/state/pop-up checks: docs/gohighlevel-trial.md.
+Preserve pending homepage assessment-only and migration-status edits.
+
+## Homepage audit reduced to feature assessment — source UNVERIFIED — 2026-12-01
+
+Owner requested retaining only Feature-by-feature assessment on the homepage.
+Source removes the standalone findings/quoted introduction, broader summary,
+percentages/inventory and methodology. All22 feature disclosures, grades, limits,
+pinned evidence and section/feature anchors remain. Removed the dangling AUD-02
+parenthetical from feature copy and unused presentation styles. Internal historical
+findings remain documented; no defect resolution or new audit is claimed.
+
+Frontend presentation only; no tests/builds/linters/type checks/services/provider
+or deployment commands ran for this edit. Formatting edits only. Visual/runtime
+acceptance is UNVERIFIED. Owner commands: npm run test:web -- src/app/page.test.ts;
+npm run verify:web. Manual: homepage/#implementation-audit on desktop/mobile in
+both themes, confirm only feature assessments and keyboard/evidence behavior.
+Exact owner checks: docs/implementation-audit.md. Changes remain local/unpublished,
+along with the completed migration-status notes below.
+
+## Configured Neon is already at GHL trial0032 — 2026-12-01
+
+Owner requested applying the migration. Confirmed existing development settings,
+direct Neon migration URL, matching runtime target and a separate test target
+without displaying credentials. Initial database revision was already the sole
+20261201_0032; the pinned Alembic upgrade completed successfully with no pending
+DDL. Narrow readback confirms all three trial tables (18/13/5 columns) and the
+restrictive booking-to-session foreign key. Do not rerun0032 on this target merely
+because older notes say UNAPPLIED; other database targets require their own review.
+
+Initial sandbox connection failed; approved network execution completed the
+upgrade/readback. No customer records, tests/builds/linters/type checks/services,
+provider requests, feature flags, secrets or deployments were changed/executed.
+Runtime/security/visual acceptance remains UNVERIFIED. Setup/owner checks:
+docs/gohighlevel-trial.md. Source publication remains918341e; these status edits
+are local. Active handoff is now the owner's homepage audit simplification.
+
 ## Visitor-owned GHL trial publication authorized — UNVERIFIED — 2026-12-01
 
 Owner requests pushing the implemented trial to main. Local and remote main

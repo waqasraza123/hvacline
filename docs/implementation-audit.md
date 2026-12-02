@@ -5,18 +5,24 @@ Date: November 28, 2026. Baseline:
 
 The requested results are rendered directly on `/`, at
 `/#implementation-audit`, between the hero/badges and closing action. The hero
-links to the report. Feature definitions, grades, findings and immutable GitHub
-evidence links live in
+links to the report. Feature definitions, grades, retained internal findings and
+immutable GitHub evidence links live in
 `apps/web/src/features/implementation-audit/audit.ts`; the server-rendered
 component uses native disclosure controls and the existing theme tokens.
 
-November 29 presentation update: removed the homepage production-verdict block
-and the “Findings that affect launch” heading at the owner's request. Findings
-and feature evidence remain. Summary metrics now calculate 86.4% substantial
-implementation (19/22), 72.7% strong safeguards (16/22) and 27.3% partial/absent
-safeguards (6/22). Percentages use feature-area counts, not code lines, test
-coverage or production readiness. The page also displays 392 source files,
-128 test files, 31 migrations and seven findings from the audit snapshot.
+December1 presentation update: the homepage now contains only the
+**Feature-by-feature assessment** heading, its short introduction and the22
+feature disclosures with implementation/safeguard labels, scope limits and
+pinned evidence. The owner requested removing all standalone findings and the
+quoted “Confirmed code behavior…” introduction. The wider audit summary,
+percentages, inventory and methodology are also omitted so only the requested
+assessment remains. The section anchor and feature anchors are retained. This
+presentation change does not repair or reassess any of the documented findings.
+
+Historical November29 presentation: the homepage displayed86.4% substantial
+implementation (19/22),72.7% strong safeguards (16/22) and27.3% partial/absent
+safeguards (6/22), plus snapshot inventory and seven findings. Those summary
+blocks are no longer rendered; underlying audit records remain documented below.
 
 ## Verdict and scope
 
@@ -56,7 +62,7 @@ development workflow can contain strong controls and still be blocked for launch
 | AUD-06 | Medium / release blocker | Staff routes expose login/invitation enrollment, with no reviewed password-reset/lost-authenticator recovery. Existing staff credentials cannot be re-enrolled through an invitation. | Implement auditable recovery with identity proof, factor replacement and session revocation. |
 | AUD-07 | Medium / evidence gap | CI defines web/Python only. Reviewed manifests contain no browser/device end-to-end suite. Current operational, load, restore, alerting and full retention evidence is absent from this review. | Add mobile CI and browser/device acceptance; define operational targets and provide load/restore/retention evidence. |
 
-Each public finding and all 22 feature areas link to relevant source at the
+Each retained finding and all22 feature areas carry relevant source at the
 baseline commit. Evidence links stay pinned as the repository evolves. Staff
 workspace creation itself supports production agencies when the runtime is
 production; its independent identity does not remove the customer/voice gates.
@@ -85,8 +91,6 @@ Owner commands from the repository root; none were executed:
 ```sh
 npm run test:web -- src/app/page.test.ts
 npm run verify:web
-npm run typecheck:mobile
-npm run test:mobile
 ```
 
 For later backend acceptance, after configuring an **isolated disposable**
@@ -104,23 +108,19 @@ a separate operation; this frontend change needs no schema or backend change.
 
 Manual checks for the homepage:
 
-- Open `/` and `/#implementation-audit` at 320/390/768/1440px, 200% zoom and both
-  themes. Check text wrapping, contrast, badges, focus visibility, overflow and
-  floating-launcher clearance.
-- Use keyboard and screen reader to open/close findings, feature assessments and
-  methodology. AUD-02 starts expanded. Every feature must expose its implementation,
-  safeguards, production limit and source links without client JavaScript.
-- Confirm 22 areas, 16 strong/five partial/one absent safeguards, seven findings,
-  snapshot date/revision and unverified status. Distinguish 19 substantial/two
-  partial/one absent implementation from the safeguard totals.
-- Confirm percentages show 86.4%, 72.7% and 27.3% with their denominators and
-  scope label; inventory shows 392/128/31/seven. Confirm the quoted verdict block
-  and “Findings that affect launch” heading are absent; disclosures remain usable.
-- Follow representative evidence links, including bracketed Next route paths;
-  each must target the baseline revision, not a mutable branch. Private repository
-  access may be required; the findings themselves are readable on the homepage.
-- Confirm Voice Chat, guest chat, dashboard, pricing, callback dialog and phone
-  actions retain their behavior. Reading the audit must not start provider work.
+- Open `/` and `/#implementation-audit` at320/390/768/1440px,200% zoom and both
+  themes. Confirm the audit contains only the feature-by-feature heading, short
+  introduction and22 feature disclosures, without summary percentages/inventory,
+  standalone findings, the quoted introduction or the methodology disclosure.
+- Use keyboard and screen reader to open/close feature assessments. Each feature
+  must expose implementation, safeguards, production limit and source links
+  without client JavaScript. Check focus visibility, wrapping and overflow.
+- Confirm the unchanged feature labels include16 strong/five partial/one absent
+  safeguards. Check representative pinned evidence links, including bracketed
+  Next route paths. Private repository access may be required.
+- Confirm Voice Chat, guest chat, dashboard, pricing, GHL trial, callback dialog
+  and phone actions retain their behavior. Reading the audit must not start
+  provider work.
 
 Broader provider/device/security acceptance is described in the corresponding
 feature guides; homepage review alone does not close the audit findings.

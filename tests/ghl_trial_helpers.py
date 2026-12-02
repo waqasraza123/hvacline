@@ -16,6 +16,6 @@ def trial_settings(**overrides: object) -> ApiSettings:
         "ghl_trial_client_secret": "synthetic-oauth-secret",
         "ghl_trial_app_id": "synthetic-app",
         "ghl_trial_portal_secret": "synthetic-trial-portal-key-at-least-32-characters",
-        "ghl_trial_redirect_uri": "https://hvacline.example/api/ghl-trial/callback",
+        "ghl_trial_redirect_uri": "https://hvacline.example/api/integrations/calendar/callback",
     }
     return ApiSettings(_env_file=None, **{**values, **overrides})
