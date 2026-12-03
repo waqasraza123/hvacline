@@ -1,3 +1,18 @@
+## GHL stale account selection recovery — source UNVERIFIED — 2026-12-03
+
+Owner reports GHL_TRIAL_LOCATION_NOT_REQUIRED after scope setup. Source uses that
+guard for account list/selection when the session no longer needs selection; web
+previously discarded its code and displayed the error without status recovery.
+Web now preserves typed API errors and refreshes status once for this guard,
+applies actual session state and clears obsolete account/approval UI. Selection
+requests are not repeated; unrelated failures remain visible. No backend,
+ownership, provider scope, migration or configuration change.
+
+Added unexecuted client regressions. No tests/builds/linters/type checks, services,
+providers, publication or deployment ran. Exact live trigger/runtime acceptance
+remains UNVERIFIED. Local frontend slice; owner commands/manual checks are in
+docs/gohighlevel-trial.md, December3 account-selection section.
+
 ## GHL trial login continuation — source UNVERIFIED — 2026-12-03
 
 Owner reports GHL Login opens Marketplace in another tab without resolving the

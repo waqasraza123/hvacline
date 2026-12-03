@@ -186,6 +186,37 @@ this path correction. Source and provider acceptance remain UNVERIFIED.
 
 ## Deferred owner commands
 
+### Account selection is already complete — December 3
+
+`GHL_TRIAL_LOCATION_NOT_REQUIRED` is an application state guard, returned by
+account-list/selection requests when the session no longer needs that step.
+It does not alone prove the session is connected: use **Refresh session status**
+to read the current step. The source did not recover this state disagreement.
+The web client now retains structured API error codes and performs one status
+refresh for this specific error, rendering calendars if connected or the actual
+current session state otherwise. It clears obsolete account choices/pagination
+and approval continuation when leaving their respective steps. It never repeats
+the selection request; all other failures remain visible. Backend ownership,
+accessible-location validation and booking confirmation rules are unchanged.
+
+Source and regression inputs are local and UNVERIFIED; no checks were executed.
+This slice requires only frontend deployment, with no new settings or migration.
+Owner commands:
+
+```sh
+npm run test:web -- src/features/ghl-trial
+npm run verify:web
+```
+
+Manual checks: direct sub-account approval should open calendars; agency approval
+should list accounts and proceed after selection. With two tabs sharing one demo
+session, select an account in one and use the stale account list, More accounts
+or selection in the other. Confirm it loads current status and calendars without
+repeating selection. Confirm disconnected/expired/denied sessions and permission
+or provider failures remain accurate and actionable; check no booking is submitted
+or retried during recovery. The exact trigger for the owner's report remains
+unreproduced; this addresses the verified missing state-recovery handling.
+
 ### Login opens Marketplace without completing approval — December 3
 
 The trial now generates the documented `/v2/oauth/chooselocation` installation

@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { ProductIcon } from "@/components/product-icons";
-import { providerFetch } from "@/lib/provider-fetch";
+import { runTrialAction, trialApi as api } from "./client";
 import {
   approvalUrl,
   bookingMessage,
@@ -26,27 +26,6 @@ import {
   type TrialSession,
 } from "./contracts";
 import styles from "./trial.module.css";
-
-async function api(path: string, body?: object): Promise<unknown> {
-  const response = await providerFetch(`/api/ghl-trial/${path}`, {
-    method: body ? "POST" : "GET",
-    cache: "no-store",
-    redirect: "error",
-    headers: { "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(35_000),
-  });
-  const value: unknown = await response.json();
-  if (!response.ok)
-    throw new Error(
-      record(value) &&
-        record(value.error) &&
-        typeof value.error.message === "string"
-        ? value.error.message
-        : "The connection was interrupted. Check status before trying again.",
-    );
-  return value;
-}
 
 export function GhlTrialDialog({
   className,
@@ -81,29 +60,17 @@ export function GhlTrialDialog({
   const popup = useRef<Window | null>(null);
   const requestId = useRef<string | null>(null);
 
-  const run = useCallback(async (task: () => Promise<void>) => {
-    if (running.current) return;
-    running.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await task();
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "The demo could not be loaded. Check status.",
-      );
-    } finally {
-      running.current = false;
-      setBusy(false);
-    }
-  }, []);
-
   const applySession = useCallback(async (value: unknown) => {
     const current = parseSession(value);
     setSession(current);
-    if (current.state !== "AUTHORIZING") setNotice("");
+    if (current.state !== "AUTHORIZING") {
+      setNotice("");
+      setContinuation("");
+    }
+    if (current.state !== "CHOOSE_LOCATION") {
+      setLocations([]);
+      setNextPage(null);
+    }
     setSubmitted(current.booking !== null);
     if (current.booking) {
       setName("");
@@ -124,6 +91,30 @@ export function GhlTrialDialog({
         setDay((previous) => previous || localDate(current.timezone!));
     }
   }, []);
+
+  const run = useCallback(
+    async (task: () => Promise<void>) => {
+      if (running.current) return;
+      running.current = true;
+      setBusy(true);
+      setError("");
+      try {
+        await runTrialAction(task, async () => {
+          await applySession(await api("status"));
+        });
+      } catch (failure) {
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "The demo could not be loaded. Check status.",
+        );
+      } finally {
+        running.current = false;
+        setBusy(false);
+      }
+    },
+    [applySession],
+  );
 
   const openDemo = useCallback(() => {
     setOpen(true);
