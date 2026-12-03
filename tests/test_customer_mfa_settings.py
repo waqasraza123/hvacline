@@ -23,6 +23,20 @@ def test_customer_portal_fails_closed_without_mfa_encryption_key() -> None:
         settings(customer_portal_enabled=True, customer_mfa_encryption_key=None)
 
 
+def test_passkeys_default_off_and_require_the_customer_portal_and_secure_origin() -> (
+    None
+):
+    assert settings().customer_passkeys_enabled is False
+    with pytest.raises(ValidationError, match="Customer passkeys require"):
+        settings(customer_passkeys_enabled=True)
+    with pytest.raises(ValidationError, match="Customer passkeys require"):
+        settings(
+            customer_portal_enabled=True,
+            customer_passkeys_enabled=True,
+            web_origin="http://insecure.example.test",
+        )
+
+
 def test_invalid_key_is_rejected_and_blank_disabled_configuration_is_supported() -> (
     None
 ):

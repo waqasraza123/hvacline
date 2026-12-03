@@ -1,3 +1,41 @@
+## Customer passkey publication and migration authorized — 2026-12-03
+
+Owner explicitly requests push to main and application of migrations; owner will
+set CUSTOMER_PASSKEYS_ENABLED=true on Render API. Configured Neon application
+migration0033 is applied with revision/schema readback. Publish scoped passkey
+source, unexecuted regressions and updated setup/memory notes from c9c717d using
+hooks disabled, [skip ci] [skip render] and a normal non-force push. No tests,
+linters/type checks/builds/services/providers or deployment commands authorized.
+Frontend/API deployment and device/MFA acceptance remain owner steps. Backend
+build must install the new declared WebAuthn dependency. Exact setup/commands:
+docs/customer-passkeys.md. Publication outcome belongs in local session notes.
+
+## Customer website fingerprint/passkey sign-in — source UNVERIFIED — 2026-12-03
+
+Owner requests fingerprint login where possible. Proceeded with the stated website
+default while the optional scope question received no answer. Customer login now
+has conditional passkey autofill/manual initiation and optional platform enrollment
+after successful MFA. The device chooses fingerprint/face/unlock; a verified passkey
+replaces the password step and still requires the existing authenticator. Security
+settings list/remove owned credentials; recovery invalidates old factor versions.
+
+Source uses WebAuthn verification, exact WEB_ORIGIN/hostname RP, required presence/
+user verification, single-use browser-bound ceremonies, fresh session-bound
+registration and existing throttles. Migration20261203_0033 after0032 adds two
+isolated customer tables. Owner-authorized December3 execution upgraded the
+configured Neon application target from0032 to0033; revision, both tables (8/6
+columns) and restrictive foreign keys were read back. Other targets are uninspected.
+API CUSTOMER_PASSKEYS_ENABLED defaults false.
+Backend dependency webauthn2.7.0 is added; dependencies are not installed. Native,
+staff and provider login are outside this slice. No existing access gate is relaxed.
+
+Added unexecuted signed-response/isolation/replay/recovery/schema/proxy/browser
+regressions. Source inspection/formatting edits only; no tests/builds/linters/type
+checks/services/providers/deployment ran. Migration execution and narrow schema
+readback are confirmed separately above. Runtime/security/visual acceptance
+UNVERIFIED. Owner setup, exact commands and manual checks:
+docs/customer-passkeys.md. Local source is ready for owner review and execution.
+
 ## GHL stale account selection recovery — source UNVERIFIED — 2026-12-03
 
 Owner reports GHL_TRIAL_LOCATION_NOT_REQUIRED after scope setup. Source uses that

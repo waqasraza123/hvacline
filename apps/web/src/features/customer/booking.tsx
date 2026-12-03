@@ -60,6 +60,15 @@ export function CustomerBooking({
         <ThemeToggle />
         <div className="customer-account">
           <Link
+            href="/account/security"
+            aria-disabled={voiceActive}
+            onClick={(event) => {
+              if (voiceActive) event.preventDefault();
+            }}
+          >
+            Sign-in security
+          </Link>
+          <Link
             href="/billing"
             aria-disabled={voiceActive}
             onClick={(event) => {

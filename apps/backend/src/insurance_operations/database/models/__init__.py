@@ -43,6 +43,10 @@ from insurance_operations.database.models.customer_mfa import (
     CustomerMfaFactor,
     CustomerMfaRecoveryCode,
 )
+from insurance_operations.database.models.customer_passkey import (
+    CustomerPasskey,
+    CustomerPasskeyChallenge,
+)
 from insurance_operations.database.models.ghl import (
     GhlCalendarBooking,
     GhlConnection,
@@ -119,6 +123,12 @@ class TableOwnership:
 
 
 TABLE_OWNERSHIP = {
+    "customer_passkeys": TableOwnership(
+        module="customer_access", agency_column="agency_id"
+    ),
+    "customer_passkey_challenges": TableOwnership(
+        module="customer_access", agency_column="agency_id"
+    ),
     "ghl_trial_sessions": TableOwnership(module="ghl_trial", agency_column=None),
     "ghl_trial_bookings": TableOwnership(module="ghl_trial", agency_column=None),
     "ghl_trial_daily": TableOwnership(module="ghl_trial", agency_column=None),
@@ -265,6 +275,8 @@ TABLE_OWNERSHIP = {
 }
 
 __all__ = [
+    "CustomerPasskey",
+    "CustomerPasskeyChallenge",
     "GhlTrialBooking",
     "GhlTrialDaily",
     "GhlTrialSession",

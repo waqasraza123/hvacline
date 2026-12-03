@@ -57,11 +57,11 @@ class CustomerAccessService:
             session, self.settings.development_actor_user_id
         )
 
-    def _throttle(self, email: str) -> None:
-        for key, limit, seconds in [
-            ("all", 30, 60),
-            (hashlib.sha256(email.encode()).hexdigest(), 5, 15 * 60),
-        ]:
+    def _throttle(self, email: str | None) -> None:
+        limits = [("all", 30, 60)]
+        if email is not None:
+            limits.append((hashlib.sha256(email.encode()).hexdigest(), 5, 15 * 60))
+        for key, limit, seconds in limits:
             now = datetime.now(UTC)
             with self.sessions() as session, session.begin():
                 session.execute(

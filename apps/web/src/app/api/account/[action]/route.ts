@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import {
   CUSTOMER_COOKIE,
   CUSTOMER_MFA_COOKIE,
@@ -15,12 +16,75 @@ import {
 } from "@/features/customer/proxy";
 
 type Context = { params: Promise<{ action: string }> };
+const passkeyActions = [
+  "passkey-config",
+  "passkey-list",
+  "passkey-register-options",
+  "passkey-register",
+  "passkey-login-options",
+  "passkey-login",
+  "passkey-remove",
+];
+const passkeyCookie = (register: boolean) =>
+  `${process.env.NODE_ENV === "production" ? "__Host-" : ""}hvacline-passkey-${register ? "register" : "login"}`;
+
+function passkeyResult(action: string, data: unknown): object {
+  const invalid = () =>
+    new CustomerBackendError(
+      502,
+      "Passkey settings could not be read. Please try again.",
+    );
+  if (typeof data !== "object" || data === null) throw invalid();
+  if (
+    action === "passkey-config" &&
+    "enabled" in data &&
+    typeof data.enabled === "boolean"
+  )
+    return { enabled: data.enabled };
+  if (
+    action === "passkey-list" &&
+    "passkeys" in data &&
+    Array.isArray(data.passkeys)
+  )
+    return {
+      passkeys: data.passkeys.map((item: unknown) => {
+        if (
+          typeof item !== "object" ||
+          item === null ||
+          !("id" in item) ||
+          typeof item.id !== "string" ||
+          !("created_at" in item) ||
+          typeof item.created_at !== "string" ||
+          !("active" in item) ||
+          typeof item.active !== "boolean"
+        )
+          throw invalid();
+        return {
+          id: item.id,
+          created_at: item.created_at,
+          active: item.active,
+        };
+      }),
+    };
+  if (
+    action === "passkey-register" &&
+    "registered" in data &&
+    data.registered === true
+  )
+    return { registered: true };
+  if (action === "passkey-remove" && "removed" in data && data.removed === true)
+    return { removed: true };
+  throw invalid();
+}
 
 async function handle(request: NextRequest, context: Context) {
   try {
     const { action } = await context.params;
     if (
-      (request.method === "GET" && !["me", "mfa-status"].includes(action)) ||
+      (request.method === "GET" &&
+        !["me", "mfa-status", "passkey-config", "passkey-list"].includes(
+          action,
+        )) ||
       (request.method === "POST" &&
         ![
           "signup",
@@ -30,6 +94,9 @@ async function handle(request: NextRequest, context: Context) {
           "mfa-verify",
           "mfa-recover",
           "mfa-cancel",
+          ...passkeyActions.filter(
+            (item) => !["passkey-config", "passkey-list"].includes(item),
+          ),
         ].includes(action))
     )
       throw new CustomerBackendError(404, "Page not found.");
@@ -56,15 +123,71 @@ async function handle(request: NextRequest, context: Context) {
         customerBackend("auth/mfa/cancel", "POST", "{}", undefined, "mfa"),
       );
     const mfa = action.startsWith("mfa-");
+    const passkey = passkeyActions.includes(action);
+    const ceremony =
+      action === "passkey-register" || action === "passkey-login";
+    const ceremonyCookie = passkeyCookie(action.startsWith("passkey-register"));
+    const ceremonyToken = ceremony
+      ? (await cookies()).get(ceremonyCookie)?.value
+      : undefined;
+    if (
+      ceremony &&
+      (!ceremonyToken || !/^[A-Za-z0-9_-]{43}$/.test(ceremonyToken))
+    )
+      throw new CustomerBackendError(
+        401,
+        "Start passkey sign-in again or use your password.",
+      );
     const upstream = await customerBackend(
-      mfa ? `auth/mfa/${action.slice(4)}` : `auth/${action}`,
+      passkey
+        ? `auth/passkeys/${action.slice(8)}`
+        : mfa
+          ? `auth/mfa/${action.slice(4)}`
+          : `auth/${action}`,
       request.method,
       body,
       undefined,
       mfa ? "mfa" : "session",
+      20_000,
+      ceremonyToken,
     );
     if (!upstream.ok) return forwardResponse(upstream, await upstream.text());
     const data: unknown = await upstream.json();
+    if (passkey && action !== "passkey-login") {
+      if (action.endsWith("-options")) {
+        if (
+          typeof data !== "object" ||
+          data === null ||
+          !("ceremony_token" in data) ||
+          typeof data.ceremony_token !== "string" ||
+          !/^[A-Za-z0-9_-]{43}$/.test(data.ceremony_token) ||
+          !("expires_in" in data) ||
+          data.expires_in !== 300 ||
+          !("options" in data) ||
+          typeof data.options !== "object" ||
+          data.options === null
+        )
+          throw new CustomerBackendError(
+            502,
+            "Passkey sign-in could not be started.",
+          );
+        const response = NextResponse.json(
+          { options: data.options },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+        response.cookies.set(ceremonyCookie, data.ceremony_token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          path: "/",
+          maxAge: 300,
+        });
+        return response;
+      }
+      return NextResponse.json(passkeyResult(action, data), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
     if (action === "me")
       return NextResponse.json(parseCustomer(data), {
         headers: { "Cache-Control": "no-store" },
@@ -74,7 +197,12 @@ async function handle(request: NextRequest, context: Context) {
         headers: { "Cache-Control": "no-store" },
       });
     }
-    if (action === "signup" || action === "login" || action === "mfa-recover") {
+    if (
+      action === "signup" ||
+      action === "login" ||
+      action === "mfa-recover" ||
+      action === "passkey-login"
+    ) {
       if (
         typeof data !== "object" ||
         data === null ||
@@ -115,6 +243,14 @@ async function handle(request: NextRequest, context: Context) {
         path: "/",
         maxAge: data.expires_in,
       });
+      if (action === "passkey-login")
+        response.cookies.set(ceremonyCookie, "", {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          path: "/",
+          maxAge: 0,
+        });
       return response;
     }
     if (

@@ -45,6 +45,117 @@ afterEach(() => {
 });
 
 describe("customer account proxy", () => {
+  it("strips unexpected bearer material from passkey settings", async () => {
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        enabled: true,
+        session_token: sessionToken,
+        ceremony_token: challengeToken,
+      }),
+    );
+    const response = await GET(
+      new NextRequest("https://hvacline.example/api/account/passkey-config"),
+      context("passkey-config"),
+    );
+    expect(await response.json()).toEqual({ enabled: true });
+  });
+  it("rejects full sessions returned from passkey login without the MFA challenge", async () => {
+    cookieStore.get.mockReturnValue({ value: "a".repeat(43) });
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        user,
+        session_token: sessionToken,
+        expires_in: 28800,
+        mfa_verified: true,
+      }),
+    );
+    const response = await POST(
+      request("passkey-login"),
+      context("passkey-login"),
+    );
+    expect(response.status).toBe(502);
+    expect(response.cookies.get(CUSTOMER_COOKIE)).toBeUndefined();
+    expect(await response.text()).not.toContain(sessionToken);
+  });
+  it.each([
+    "passkey-register-options",
+    "passkey-register",
+    "passkey-login-options",
+    "passkey-login",
+    "passkey-remove",
+  ])("rejects cross-origin %s", async (action) => {
+    const response = await POST(
+      request(action, "https://another.example"),
+      context(action),
+    );
+    expect(response.status).toBe(403);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it.each(["passkey-register", "passkey-login"])(
+    "requires a browser ceremony cookie for %s",
+    async (action) => {
+      const response = await POST(request(action), context(action));
+      expect(response.status).toBe(401);
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+  it("keeps the ceremony token in an HttpOnly cookie and exposes only browser options", async () => {
+    const token = "a".repeat(43);
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        ceremony_token: token,
+        expires_in: 300,
+        options: { challenge: "AQID", rpId: "hvacline.example" },
+      }),
+    );
+    const response = await POST(
+      request("passkey-login-options"),
+      context("passkey-login-options"),
+    );
+    expect(await response.json()).toEqual({
+      options: { challenge: "AQID", rpId: "hvacline.example" },
+    });
+    expect(response.cookies.get("hvacline-passkey-login")).toMatchObject({
+      value: token,
+      httpOnly: true,
+      sameSite: "strict",
+      path: "/",
+      maxAge: 300,
+    });
+  });
+  it("turns a verified passkey into only the existing limited MFA cookie", async () => {
+    const token = "a".repeat(43);
+    cookieStore.get.mockImplementation((name: string) =>
+      name === "hvacline-passkey-login" ? { value: token } : undefined,
+    );
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        mfa_required: true,
+        next_action: "verify",
+        challenge_token: challengeToken,
+        expires_in: 600,
+      }),
+    );
+    const response = await POST(
+      request("passkey-login"),
+      context("passkey-login"),
+    );
+    expect(await response.json()).toEqual({
+      mfa_required: true,
+      next_action: "verify",
+    });
+    expect(response.cookies.get(CUSTOMER_COOKIE)?.maxAge).toBe(0);
+    expect(response.cookies.get(CUSTOMER_MFA_COOKIE)?.value).toBe(
+      challengeToken,
+    );
+    expect(response.cookies.get("hvacline-passkey-login")?.maxAge).toBe(0);
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://api.hvacline.example/api/v1/customer/auth/passkeys/login",
+      expect.objectContaining({
+        headers: expect.objectContaining({ "X-Passkey-Ceremony": token }),
+      }),
+    );
+  });
   it.each([
     ["signup", 201],
     ["login", 200],

@@ -4,13 +4,21 @@ import { providerFetch } from "@/lib/provider-fetch";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductIcon, VoiceSymbol } from "@/components/product-icons";
 import { type AuthIntent, authPageHref } from "./auth-continuation";
+import {
+  passkeyFailure,
+  passkeyRequest,
+  passkeysAvailable,
+  record,
+  requestOptions,
+  serializePasskey,
+} from "./passkeys";
 
 export function AuthForm({
   mode,
@@ -24,9 +32,83 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const pendingPasskey = useRef<AbortController | undefined>(undefined);
+  const authenticatePasskey = useCallback(
+    async (conditional: boolean) => {
+      pendingPasskey.current?.abort();
+      const controller = new AbortController();
+      pendingPasskey.current = controller;
+      if (!conditional) {
+        setBusy(true);
+        setError("");
+      }
+      try {
+        const data = await passkeyRequest(
+          "login-options",
+          {},
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        const credential = await navigator.credentials.get({
+          publicKey: requestOptions(data),
+          mediation: conditional ? "conditional" : "optional",
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        setBusy(true);
+        setError("");
+        const result = await passkeyRequest(
+          "login",
+          { credential: serializePasskey(credential) },
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        if (!record(result) || result.mfa_required !== true)
+          throw new Error("Continue with your password and authenticator.");
+        router.replace(authPageHref("/mfa", intent));
+        router.refresh();
+      } catch (failure) {
+        if (
+          !controller.signal.aborted &&
+          (!conditional ||
+            !(failure instanceof Error) ||
+            failure.name !== "NotAllowedError")
+        )
+          setError(passkeyFailure(failure));
+      } finally {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+          pendingPasskey.current = undefined;
+        }
+      }
+    },
+    [router, intent],
+  );
+  useEffect(() => {
+    if (signup) return;
+    let active = true;
+    void passkeysAvailable()
+      .then(async (available) => {
+        if (!active) return;
+        setPasskeySupported(available);
+        if (
+          available &&
+          (await PublicKeyCredential.isConditionalMediationAvailable?.()) &&
+          active
+        )
+          void authenticatePasskey(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      pendingPasskey.current?.abort();
+    };
+  }, [signup, authenticatePasskey]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    pendingPasskey.current?.abort();
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
@@ -165,7 +247,13 @@ export function AuthForm({
                 id="email"
                 name="email"
                 type="email"
-                autoComplete="email"
+                autoComplete={
+                  signup
+                    ? "email"
+                    : passkeySupported
+                      ? "username webauthn"
+                      : "username"
+                }
                 maxLength={254}
                 required
                 disabled={busy}
@@ -224,6 +312,22 @@ export function AuthForm({
               {!busy && <ProductIcon name="arrow" />}
             </button>
           </form>
+          {!signup && passkeySupported && (
+            <div>
+              <button
+                className="product-button product-button-secondary auth-submit"
+                type="button"
+                disabled={busy}
+                onClick={() => void authenticatePasskey(false)}
+              >
+                Sign in with a passkey
+              </button>
+              <p className="auth-field-help">
+                Use your fingerprint, face or device unlock, then complete
+                authenticator verification.
+              </p>
+            </div>
+          )}
           <p className="auth-switch">
             {signup ? "Already have an account?" : "New to HVACLine?"}{" "}
             <Link href={authPageHref(signup ? "/login" : "/signup", intent)}>

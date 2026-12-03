@@ -38,6 +38,8 @@ from insurance_operations.settings import (
 )
 
 EXPECTED_TABLES = {
+    "customer_passkeys",
+    "customer_passkey_challenges",
     "ghl_trial_sessions",
     "ghl_trial_bookings",
     "ghl_trial_daily",
@@ -108,6 +110,8 @@ EXPECTED_TABLES = {
 }
 
 EXPECTED_COLUMNS = {
+    "customer_passkeys": {"id", "agency_id", "account_id", "credential_id", "public_key", "sign_count", "factor_version", "created_at"},
+    "customer_passkey_challenges": {"token_hash", "agency_id", "login_session_id", "purpose", "challenge", "expires_at"},
     "ghl_trial_sessions": {
         "id", "token_hash", "state", "created_at", "expires_at", "oauth_state_hash",
         "oauth_expires_at", "credential", "credential_expires_at", "company_id",
@@ -946,6 +950,7 @@ def test_migration_unique_constraints_match_the_approved_scopes(
 ) -> None:
     database_inspector = inspect(migrated_database)
     expected_unique_columns: dict[str, set[tuple[str, ...]]] = {
+        "customer_passkeys": {("credential_id",)},
         "outbound_phone_verifications": {("provider_verification_id",)},
         "outbound_demo_calls": {
             ("agency_id", "request_id"),
@@ -1001,6 +1006,8 @@ def test_migration_check_constraints_cover_approved_invariants(
 ) -> None:
     database_inspector = inspect(migrated_database)
     expected_constraint_names = {
+        "customer_passkeys": {"ck_customer_passkeys_counter_valid", "ck_customer_passkeys_version_valid"},
+        "customer_passkey_challenges": {"ck_customer_passkey_challenges_purpose_valid", "ck_customer_passkey_challenges_session_valid"},
         "customer_phone_access": {
             "ck_customer_phone_access_approval_consistent",
             "ck_customer_phone_access_memory_consistent",

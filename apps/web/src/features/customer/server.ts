@@ -76,6 +76,7 @@ export async function customerBackend(
   idempotencyKey?: string,
   authScope: "session" | "mfa" = "session",
   timeoutMs = 20_000,
+  ceremonyToken?: string,
 ): Promise<Response> {
   const rawBase = process.env.NEXT_PUBLIC_API_BASE_URL;
   const secret = process.env.CUSTOMER_PORTAL_SECRET;
@@ -116,6 +117,7 @@ export async function customerBackend(
         "X-Customer-Portal-Key": secret,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+        ...(ceremonyToken ? { "X-Passkey-Ceremony": ceremonyToken } : {}),
       },
       signal: AbortSignal.timeout(timeoutMs),
     },

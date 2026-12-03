@@ -4,6 +4,8 @@ from sqlalchemy.engine import Engine
 from insurance_operations.database.models import TABLE_OWNERSHIP, Base
 
 EXPECTED_OWNERSHIP = {
+    "customer_passkeys": ("customer_access", "agency_id"),
+    "customer_passkey_challenges": ("customer_access", "agency_id"),
     "ghl_trial_sessions": ("ghl_trial", None),
     "ghl_trial_bookings": ("ghl_trial", None),
     "ghl_trial_daily": ("ghl_trial", None),
@@ -114,6 +116,8 @@ def test_foundation_relationships_match_available_parent_tables(
 ) -> None:
     database_inspector = inspect(migrated_database)
     expected_relationships: dict[str, set[tuple[tuple[str, ...], str]]] = {
+        "customer_passkeys": {(("agency_id",), "agencies"), (("agency_id", "account_id"), "customer_accounts")},
+        "customer_passkey_challenges": {(("agency_id",), "agencies"), (("login_session_id",), "customer_login_sessions")},
         "ghl_trial_bookings": {(("session_id",), "ghl_trial_sessions")},
         "customer_phone_access": {
             (("agency_id", "conversation_session_id"), "conversation_sessions"),

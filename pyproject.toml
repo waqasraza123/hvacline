@@ -23,6 +23,7 @@ dependencies = [
     "twilio==9.10.9",
     "uvicorn==0.52.1",
     "websockets==17.3",
+    "webauthn==2.7.0",
 ]
 
 [project.optional-dependencies]

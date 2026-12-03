@@ -17,10 +17,12 @@ import {
 } from "./auth-continuation";
 import { AuthenticatorSetup } from "./authenticator-setup";
 import { parseMfaSetup } from "./mfa-setup";
+import { PasskeyEnrollment } from "./passkey-enrollment";
+import { passkeyRequest, passkeysAvailable } from "./passkeys";
 import type { MfaSetup } from "./mfa-setup";
 import styles from "./mfa-form.module.css";
 
-type Stage = "loading" | "enroll" | "verify" | "recovery" | "codes";
+type Stage = "loading" | "enroll" | "verify" | "recovery" | "codes" | "passkey";
 type MfaState = { stage: "enroll"; setup: MfaSetup } | { stage: "verify" };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -76,6 +78,37 @@ export function CustomerMfaForm({ intent }: { intent?: AuthIntent }) {
   const [savedCodes, setSavedCodes] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  function goToAccount() {
+    router.replace(authReturnHref(intent));
+    router.refresh();
+  }
+  async function finish() {
+    setBusy(true);
+    try {
+      if (
+        (await passkeysAvailable()) &&
+        (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
+      ) {
+        const saved = await passkeyRequest("list");
+        if (
+          record(saved) &&
+          Array.isArray(saved.passkeys) &&
+          !saved.passkeys.some(
+            (item: unknown) => record(item) && item.active === true,
+          )
+        ) {
+          setStage("passkey");
+          return;
+        }
+      }
+    } catch {
+      goToAccount();
+      return;
+    } finally {
+      setBusy(false);
+    }
+    goToAccount();
+  }
 
   useEffect(() => {
     let active = true;
@@ -124,8 +157,7 @@ export function CustomerMfaForm({ intent }: { intent?: AuthIntent }) {
         setStage("codes");
       } else {
         setSetup(undefined);
-        router.replace(authReturnHref(intent));
-        router.refresh();
+        await finish();
       }
     } catch (failure) {
       setCode("");
@@ -157,6 +189,18 @@ export function CustomerMfaForm({ intent }: { intent?: AuthIntent }) {
     setStage(next);
   }
 
+  if (stage === "passkey")
+    return (
+      <div className="customer-shell auth-page">
+        <header className="product-header product-container">
+          <Brand />
+          <ThemeToggle />
+        </header>
+        <main className="product-container customer-main">
+          <PasskeyEnrollment onDone={goToAccount} />
+        </main>
+      </div>
+    );
   const enrolling = stage === "enroll" || stage === "codes";
   const recovering = stage === "recovery";
   const steps = enrolling
@@ -300,11 +344,10 @@ export function CustomerMfaForm({ intent }: { intent?: AuthIntent }) {
               <button
                 type="button"
                 className={`product-button ${styles.submit}`}
-                disabled={!savedCodes}
+                disabled={!savedCodes || busy}
                 onClick={() => {
                   setCodes([]);
-                  router.replace(authReturnHref(intent));
-                  router.refresh();
+                  void finish();
                 }}
               >
                 {intent === "demo-call"

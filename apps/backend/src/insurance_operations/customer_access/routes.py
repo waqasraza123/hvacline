@@ -25,6 +25,7 @@ from insurance_operations.conversations.schemas import (
 )
 from insurance_operations.conversations.service import ConversationService
 from insurance_operations.customer_access.bookings import create_customer_booking_router
+from insurance_operations.customer_access.passkey_routes import create_passkey_router
 from insurance_operations.customer_access.schemas import (
     AccountView,
     LoginInput,
@@ -115,6 +116,7 @@ def create_customer_router(
     )
     Actor = Annotated[ActorContext, Depends(actor)]
     Portal = Annotated[None, Depends(portal)]
+    router.include_router(create_passkey_router(access, portal))
 
     def voice() -> ConversationService:
         if conversations is None:

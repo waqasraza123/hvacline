@@ -392,6 +392,7 @@ class ApiSettings(DatabaseSettings):
     demo_result_ttl_minutes: int = Field(default=15, ge=5, le=60)
     phone_account_access_enabled: bool = False
     customer_portal_enabled: bool = False
+    customer_passkeys_enabled: bool = False
     customer_portal_secret: SecretStr | None = None
     customer_mfa_encryption_key: SecretStr | None = None
     workspace_portal_enabled: bool = False
@@ -572,6 +573,15 @@ class ApiSettings(DatabaseSettings):
 
     @model_validator(mode="after")
     def validate_customer_portal(self) -> Self:
+        if self.customer_passkeys_enabled:
+            origin = urlsplit(self.web_origin)
+            if not self.customer_portal_enabled or (
+                origin.scheme != "https" and origin.hostname != "localhost"
+            ):
+                raise ValueError(
+                    "Customer passkeys require the customer portal "
+                    "and HTTPS WEB_ORIGIN (or localhost)"
+                )
         if self.customer_mfa_encryption_key is not None:
             from cryptography.fernet import Fernet
 
