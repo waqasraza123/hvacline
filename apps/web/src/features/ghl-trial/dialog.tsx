@@ -187,7 +187,7 @@ export function GhlTrialDialog({
         const url = approvalUrl(await api("authorize", {}));
         setContinuation(url);
         setNotice(
-          "Approve access in GoHighLevel, then return here. You can check status if the approval window closes.",
+          "Sign in and select an account in the GoHighLevel approval window. If login leaves you on Marketplace, return here and use Resume approval in this tab.",
         );
         if (popup.current && !popup.current.closed)
           popup.current.location.replace(url);
@@ -641,7 +641,7 @@ export function GhlTrialDialog({
                     href={continuation}
                     referrerPolicy="no-referrer"
                   >
-                    Approval window blocked? Continue in this tab
+                    Resume approval in this tab
                   </a>
                 )}
               </div>

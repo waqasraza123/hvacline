@@ -186,6 +186,34 @@ this path correction. Source and provider acceptance remain UNVERIFIED.
 
 ## Deferred owner commands
 
+### Login opens Marketplace without completing approval — December 3
+
+The trial now generates the documented `/v2/oauth/chooselocation` installation
+URL with `loginWindowOpenMode=self`. HighLevel's
+[official authorization source](https://github.com/GoHighLevel/highlevel-api-docs/blob/main/docs/oauth/Authorization.md)
+documents a separate login tab as the default when that parameter is absent.
+This matches the reported symptom, but the live cause and repair remain
+UNVERIFIED. Marketplace login alone is not installation approval: the user must
+select an accessible GHL agency/sub-account and grant access before the callback.
+
+Deploy the compatible frontend first (it accepts both installation paths), then
+the backend that emits v2 URLs. No environment or migration change is required.
+Start a fresh approval from the demo after deployment. Login should remain in
+that approval window, proceed to account selection and return to the existing
+callback after consent. If GHL leaves the user at Marketplace, return to the demo
+and choose **Resume approval in this tab**; this reuses the pending approval
+instead of issuing a new state. After ten minutes, start a new approval because
+the pending state expires. Also check decline, blocked popups, the existing
+same-tab fallback and callback rejection for missing/mismatched/replayed state.
+
+Focused owner commands (not executed):
+
+```sh
+PYTHONPATH=apps/backend/src APP_ENVIRONMENT=test .venv/bin/python -m pytest tests/test_ghl_trial.py tests/test_ghl_trial_routes.py
+npm run test:web -- src/features/ghl-trial
+npm run verify:web
+```
+
 These commands were **not executed**. From the repository root, with the existing
 development dependencies installed:
 

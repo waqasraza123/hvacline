@@ -183,7 +183,9 @@ export function approvalUrl(value: unknown): string {
   const url = new URL(value.url);
   if (
     url.origin !== "https://marketplace.gohighlevel.com" ||
-    url.pathname !== "/oauth/chooselocation" ||
+    !["/oauth/chooselocation", "/v2/oauth/chooselocation"].includes(
+      url.pathname,
+    ) ||
     url.username ||
     url.password ||
     url.hash

@@ -49,11 +49,18 @@ it("rejects unexpected approval destinations", () => {
       url: "https://marketplace.gohighlevel.com/oauth/chooselocation?state=synthetic",
     }),
   ).toContain("marketplace.gohighlevel.com");
+  expect(
+    approvalUrl({
+      url: "https://marketplace.gohighlevel.com/v2/oauth/chooselocation?loginWindowOpenMode=self&state=synthetic",
+    }),
+  ).toContain("loginWindowOpenMode=self");
   for (const url of [
     "https://foreign.example/oauth/chooselocation",
     "javascript:alert(1)",
     "https://marketplace.gohighlevel.com@foreign.example/oauth/chooselocation",
     "https://marketplace.gohighlevel.com/unexpected",
+    "https://foreign.example/v2/oauth/chooselocation",
+    "https://marketplace.gohighlevel.com/v2/oauth/chooselocation/extra",
   ])
     expect(() => approvalUrl({ url })).toThrow();
 });

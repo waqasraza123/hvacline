@@ -284,10 +284,11 @@ class GhlTrialService:
                 oauth_expires_at=datetime.now(UTC) + timedelta(minutes=10),
             )
             return {
-                "url": "https://marketplace.gohighlevel.com/oauth/chooselocation?"
+                "url": "https://marketplace.gohighlevel.com/v2/oauth/chooselocation?"
                 + urlencode(
                     {
                         "response_type": "code",
+                        "loginWindowOpenMode": "self",
                         "client_id": self.settings.ghl_trial_client_id,
                         "redirect_uri": self.settings.ghl_trial_redirect_uri,
                         "scope": " ".join(sorted(INSTALL_SCOPES)),

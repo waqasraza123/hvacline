@@ -1,13 +1,17 @@
 import json
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
-from urllib.parse import parse_qs
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import httpx
 import pytest
 from cryptography.fernet import Fernet
 from pydantic import ValidationError
+from sqlalchemy.orm import sessionmaker
 
+from insurance_operations.database.models.ghl_trial import GhlTrialSession
 from insurance_operations.errors import ApiError
 from insurance_operations.ghl.provider import (
     GhlError,
@@ -22,8 +26,33 @@ from insurance_operations.ghl_trial.provider import (
     verify_appointment,
 )
 from insurance_operations.ghl_trial.schemas import BookingInput, CallbackInput
-from insurance_operations.ghl_trial.service import TrialVault
+from insurance_operations.ghl_trial.service import GhlTrialService, TrialVault, digest
 from tests.ghl_trial_helpers import trial_settings
+
+
+def test_approval_keeps_login_in_the_installation_window() -> None:
+    settings = trial_settings()
+    service = GhlTrialService(sessionmaker(), settings)
+    row = GhlTrialSession(state="READY")
+    with (
+        patch.object(service, "guard", return_value=nullcontext()),
+        patch.object(service, "load", return_value=row),
+        patch.object(service, "booking", return_value=None),
+        patch.object(service, "change") as change,
+    ):
+        url = urlsplit(str(service.authorize("s" * 43)["url"]))
+    query = parse_qs(url.query)
+    assert url.scheme == "https"
+    assert url.netloc == "marketplace.gohighlevel.com"
+    assert url.path == "/v2/oauth/chooselocation"
+    assert query["loginWindowOpenMode"] == ["self"]
+    assert query["response_type"] == ["code"]
+    assert query["client_id"] == [settings.ghl_trial_client_id]
+    assert query["redirect_uri"] == [settings.ghl_trial_redirect_uri]
+    state = query["state"][0]
+    assert len(state) == 43
+    assert change.call_args.kwargs["oauth_state_hash"] == digest(state)
+    assert change.call_args.kwargs["state"] == "AUTHORIZING"
 
 
 def test_trial_is_independent_of_development_identity_and_requires_configuration() -> (

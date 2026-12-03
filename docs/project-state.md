@@ -1,3 +1,18 @@
+## GHL trial login continuation — source UNVERIFIED — 2026-12-03
+
+Owner reports GHL Login opens Marketplace in another tab without resolving the
+approval popup. Source omitted loginWindowOpenMode; official HighLevel GitHub
+authorization docs describe a separate tab as the default and self as same-window
+login. Trial now emits /v2/oauth/chooselocation with loginWindowOpenMode=self;
+web validation accepts both documented paths for backend rollout compatibility.
+Existing fallback now says Resume approval in this tab and explains account
+selection. Browser-bound expiring single-use callback state remains required.
+
+Regression source added; no execution checks, services, provider calls or
+deployment/publication ran. Cause/live repair acceptance remains UNVERIFIED.
+Deploy compatible frontend before backend; no migration/configuration changes.
+Owner commands/manual checks: docs/gohighlevel-trial.md, December3 login section.
+
 ## All pending callback/audit changes publication authorized — 2026-12-02
 
 Owner explicitly requests pushing all changes to main. Local and remote main
