@@ -1,14 +1,58 @@
 # Implementation and production-readiness audit
 
-Date: November 28, 2026. Baseline:
-`a83c07264783485e36c1f35b46428910cbe1b452`.
+Current homepage review: **December 4, 2026**. Reviewed source:
+`968f77dc4c15a8eb93c4dfc2408083041d8ea79a`.
 
 The requested results are rendered directly on `/`, at
 `/#implementation-audit`, between the hero/badges and closing action. The hero
-links to the report. Feature definitions, grades, retained internal findings and
+links to the report. Current feature definitions, grades and
 immutable GitHub evidence links live in
 `apps/web/src/features/implementation-audit/audit.ts`; the server-rendered
 component uses native disclosure controls and the existing theme tokens.
+
+## Current top 10 — December 4
+
+The homepage now displays exactly ten selected feature assessments, ordered by
+relevance to the public product/demo experience rather than security score:
+
+1. Browser voice, text and guest chat.
+2. GoHighLevel demo, CRM and voice booking.
+3. Google Calendar demo and booking sync.
+4. Customer accounts, passkeys and MFA.
+5. HVAC intake and appointment lifecycle.
+6. Persistent customer memory.
+7. Multilingual voice.
+8. Inbound phone and SIP reception.
+9. Operations dashboard and staff follow-up.
+10. Stripe sandbox checkout and maintenance billing.
+
+The section keeps the requested bold attribution and existing heading, adds the
+review date and top-ten label, and pins every displayed source link to the
+reviewed commit above. Nine areas have substantial implementation source and
+multilingual support remains partial; seven have strong safeguards and three
+partial safeguards. These labels describe reviewed source, not passing tests,
+production approval or measured feature rankings. No percentage summary is shown.
+
+This refresh incorporates visitor-owned Google/GHL OAuth and booking, customer
+website passkeys with required authenticator MFA, and guest Stripe sandbox
+checkout. It distinguishes visitor demos from the separate staff/development
+integrations. The Google demo defaults off and migration0034 remains unapplied;
+configured application migrations0032/0033 were previously applied, which does
+not establish successful provider or device acceptance. The owner's GHL hosted
+approval/callback problem remains unresolved. Customer web logout still ignores
+failed revocation in reviewed source; that limitation remains visible.
+
+The prior 22-feature dataset and seven findings are available in
+[the previous assessment source](https://github.com/waqasraza123/hvacline/blob/968f77dc4c15a8eb93c4dfc2408083041d8ea79a/apps/web/src/features/implementation-audit/audit.ts).
+The unrendered legacy dataset/findings are removed from the active module. The
+historical findings below retain their original November28 scope and baseline;
+this selection does not resolve omitted findings or reassess every former area.
+
+This refresh used source inspection and formatting edits only. No tests, builds,
+linters, type checks, migrations, services, live provider or deployment commands
+ran. Current rendering/security/runtime acceptance remains **UNVERIFIED**.
+
+## Presentation history
 
 December 4 attribution update: a bold line above the assessment reads
 **Code audit conducted by Codex · GPT-6.1 Sol · High reasoning**. The model and
@@ -16,7 +60,7 @@ reasoning attribution is supplied by the owner; this presentation edit does not
 constitute a new audit, certification or production approval. Rendering remains
 UNVERIFIED; owner commands and manual checks are below.
 
-December1 presentation update: the homepage now contains only the
+December1 presentation update: the homepage then contained only the
 **Feature-by-feature assessment** heading, its short introduction and the22
 feature disclosures with implementation/safeguard labels, scope limits and
 pinned evidence. The owner requested removing all standalone findings and the
@@ -30,7 +74,11 @@ implementation (19/22),72.7% strong safeguards (16/22) and27.3% partial/absent
 safeguards (6/22), plus snapshot inventory and seven findings. Those summary
 blocks are no longer rendered; underlying audit records remain documented below.
 
-## Verdict and scope
+## Historical full review — November 28
+
+Historical baseline: `a83c07264783485e36c1f35b46428910cbe1b452`.
+The following verdict, inventory and findings describe that earlier review,
+not the current top-ten selection or current migration status.
 
 Substantial implementation exists, but production readiness is not established.
 Of 22 assessed areas, 19 have substantial business-flow source, two are partial
@@ -56,7 +104,7 @@ Absent means no implementation of the stated capability was found in reviewed
 paths. Feature completeness and safeguard quality are independent: a complete
 development workflow can contain strong controls and still be blocked for launch.
 
-## Prioritized findings
+## Historical prioritized findings
 
 | ID | Priority / type | Source-supported result | Required next step |
 | --- | --- | --- | --- |
@@ -68,8 +116,8 @@ development workflow can contain strong controls and still be blocked for launch
 | AUD-06 | Medium / release blocker | Staff routes expose login/invitation enrollment, with no reviewed password-reset/lost-authenticator recovery. Existing staff credentials cannot be re-enrolled through an invitation. | Implement auditable recovery with identity proof, factor replacement and session revocation. |
 | AUD-07 | Medium / evidence gap | CI defines web/Python only. Reviewed manifests contain no browser/device end-to-end suite. Current operational, load, restore, alerting and full retention evidence is absent from this review. | Add mobile CI and browser/device acceptance; define operational targets and provide load/restore/retention evidence. |
 
-Each retained finding and all22 feature areas carry relevant source at the
-baseline commit. Evidence links stay pinned as the repository evolves. Staff
+Each historical finding and all22 original feature areas carried relevant source
+at the baseline commit. Evidence links stay pinned as the repository evolves. Staff
 workspace creation itself supports production agencies when the runtime is
 production; its independent identity does not remove the customer/voice gates.
 Customer MFA recovery exists and must not be confused with missing staff recovery.
@@ -78,19 +126,20 @@ exist. Scheduling that command was not established here, and it does not delete
 original business transcripts, provider copies or backups. Missing operational
 evidence is not proof that external infrastructure is absent.
 
-AUD-02 is a source-supported failure path, not a reproduced exploit. It is
-reported, not repaired by this homepage task. Regression source currently
-expects local-cookie clearance on revocation failure, so a repair must change
+AUD-02 remains a source-supported failure path, not a reproduced exploit. It is
+reported, not repaired by this homepage task. The previously reviewed regression
+source expects local-cookie clearance on revocation failure, so a repair must change
 the intended behavior and corresponding regression expectations. Staff logout
 already refuses to claim confirmed sign-out after a failed upstream request.
 
 ## Verification status and owner commands
 
-Implementation, rendering, accessibility, security and runtime acceptance remain
-**UNVERIFIED**. No tests, builds, formatters, linters, type checks, migrations,
+Rendering, accessibility, security and runtime acceptance of this refresh remain
+**UNVERIFIED**. No tests, builds, linters, type checks, migrations,
 seeds, readiness/smoke checks, services, provider calls, vulnerability scans or
-live website checks ran. Source inventory/reads are audit evidence, not execution
-verification. Publication does not establish successful deployment or acceptance.
+live website checks ran for this refresh. Source inventory/reads are review
+evidence, not execution verification. Publication does not establish successful
+deployment or acceptance.
 
 Owner commands from the repository root; none were executed:
 
@@ -117,17 +166,20 @@ Manual checks for the homepage:
 - Open `/` and `/#implementation-audit` at320/390/768/1440px,200% zoom and both
   themes. Confirm the bold attribution appears above the feature-by-feature
   heading, wraps without overflow and remains legible in both themes.
-  Confirm the audit contains the attribution, feature-by-feature heading, short
-  introduction and22 feature disclosures, without summary percentages/inventory,
+  Confirm the audit contains the attribution, feature-by-feature heading,
+  December4 review date, top-ten label, short introduction and exactly ten
+  feature disclosures, without summary percentages/inventory,
   standalone findings, the quoted introduction or the methodology disclosure.
 - Use keyboard and screen reader to open/close feature assessments. Each feature
   must expose implementation, safeguards, production limit and source links
   without client JavaScript. Check focus visibility, wrapping and overflow.
-- Confirm the unchanged feature labels include16 strong/five partial/one absent
-  safeguards. Check representative pinned evidence links, including bracketed
-  Next route paths. Private repository access may be required.
-- Confirm Voice Chat, guest chat, dashboard, pricing, GHL trial, callback dialog
-  and phone actions retain their behavior. Reading the audit must not start
+- Confirm seven strong/three partial safeguard labels and the ten areas listed
+  above. Check updated Google/GHL visitor flows, website passkeys and guest Stripe
+  copy retains its setup/runtime limits. Confirm every evidence URL points to
+  commit968f77dc4c15a8eb93c4dfc2408083041d8ea79a and opens the expected path.
+  Private repository access may be required.
+- Confirm Voice Chat, guest chat, dashboard, pricing, Google/GHL trials, callback
+  dialogs and phone actions retain their behavior. Reading the audit must not start
   provider work.
 
 Broader provider/device/security acceptance is described in the corresponding

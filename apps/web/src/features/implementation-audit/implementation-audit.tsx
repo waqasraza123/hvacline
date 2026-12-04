@@ -1,5 +1,6 @@
 import {
   auditedFeatures,
+  auditSnapshot,
   auditSourceUrl,
   sourceGrades,
   type AuditEvidence,
@@ -32,9 +33,14 @@ export function ImplementationAudit() {
           </strong>
         </p>
         <h2 id="implementation-audit-title">Feature-by-feature assessment</h2>
+        <p className={styles.updated}>
+          Top 10 features · Updated{" "}
+          <time dateTime={auditSnapshot.date}>{auditSnapshot.displayDate}</time>
+        </p>
         <p>
           Open any area for its implementation, safeguards, release limits and
-          pinned source evidence.
+          pinned source evidence. Source review; live behavior remains
+          unverified.
         </p>
       </header>
       <div className={styles.featureList}>

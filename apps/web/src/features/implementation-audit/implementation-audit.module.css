@@ -31,6 +31,10 @@
   font-weight: 700;
 }
 
+.heading .updated {
+  font-size: 0.875rem;
+}
+
 .audit a {
   color: var(--ui-accent-ink);
   text-decoration: underline;

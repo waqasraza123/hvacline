@@ -1,3 +1,33 @@
+## Top-ten assessment publication authorized — 2026-12-04
+
+Owner requests pushing the refreshed homepage assessment to main. Local/remote
+main start at968f77dc4c15a8eb93c4dfc2408083041d8ea79a. Publish the five scoped
+frontend/guide/memory paths with hooks disabled, [skip ci] [skip render] and a
+normal non-force push. No tests/builds/linters/type checks/migrations/services/
+provider operations or deployments are authorized. Acceptance stays UNVERIFIED;
+owner commands/manual checks: docs/implementation-audit.md. Publication outcome
+belongs in local current-session notes.
+
+## Homepage assessment refreshed to ten features — source UNVERIFIED — 2026-12-04
+
+Owner requests a recent feature assessment showing only the top ten. Homepage
+now selects browser conversations, GHL, Google Calendar, customer access,
+scheduling, memory, multilingual voice, inbound phone, dashboard and sandbox
+billing. Selection reflects public-product relevance, not measured ranking.
+Source review date is December4 and displayed evidence pins to968f77d, covering
+visitor demos, passkeys plus required MFA and guest Stripe checkout. Existing
+selected anchors, attribution and native disclosures remain. Unrendered legacy
+data/findings are removed from the active module; the guide links their previous
+source and explicitly labels historical November28 findings.
+
+Runtime limits remain visible: Google0034 unapplied/default-off, GHL approval
+unresolved, customer logout revocation failure and development/sandbox/channel
+gates. No defect repair or production approval is claimed. Source inspection/
+formatting only; no tests/builds/linters/type checks/migrations/services/provider
+or deployment commands ran. Rendering/security/runtime acceptance UNVERIFIED.
+Exact owner commands/manual checks: docs/implementation-audit.md. Local outcome
+and active handoff belong in current-session notes.
+
 ## Google Calendar demo publication authorized — 2026-12-04
 
 Owner requests pushing the completed local Google Calendar trial to main.
