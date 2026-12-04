@@ -34,7 +34,7 @@ export function ImplementationAudit() {
         </p>
         <h2 id="implementation-audit-title">Feature-by-feature assessment</h2>
         <p className={styles.updated}>
-          Top 10 features · Updated{" "}
+          Top {auditedFeatures.length} features · Updated{" "}
           <time dateTime={auditSnapshot.date}>{auditSnapshot.displayDate}</time>
         </p>
         <p>

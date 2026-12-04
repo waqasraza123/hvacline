@@ -10,26 +10,38 @@ immutable GitHub evidence links live in
 `apps/web/src/features/implementation-audit/audit.ts`; the server-rendered
 component uses native disclosure controls and the existing theme tokens.
 
-## Current top 10 — December 4
+## Current top 20 — December 4
 
-The homepage now displays exactly ten selected feature assessments, ordered by
-relevance to the public product/demo experience rather than security score:
+The homepage displays exactly twenty selected feature assessments. ElevenLabs
+comes first, followed by the other provider integrations. This is presentation
+priority rather than a measured security or provider-quality ranking:
 
-1. Browser voice, text and guest chat.
+1. ElevenLabs voice and text integration.
 2. GoHighLevel demo, CRM and voice booking.
 3. Google Calendar demo and booking sync.
-4. Customer accounts, passkeys and MFA.
-5. HVAC intake and appointment lifecycle.
-6. Persistent customer memory.
-7. Multilingual voice.
-8. Inbound phone and SIP reception.
-9. Operations dashboard and staff follow-up.
-10. Stripe sandbox checkout and maintenance billing.
+4. Twilio and Telnyx phone integration.
+5. WhatsApp voice integration.
+6. Resend emails, reminders and staff alerts.
+7. Stripe sandbox checkout and maintenance billing.
+8. Outbound demonstration calls and SMS verification.
+9. Customer accounts, passkeys and MFA.
+10. Multilingual voice.
+11. Shared external provider error notifications.
+12. HVAC intake and appointment lifecycle.
+13. Persistent customer memory.
+14. Approved knowledge and receptionist settings.
+15. Operations dashboard and staff follow-up.
+16. Business onboarding and staff roles.
+17. Browser-approved telephone account access.
+18. Configurable business websites.
+19. AI lead recovery and booking continuation.
+20. Native customer app.
 
 The section keeps the requested bold attribution and existing heading, adds the
-review date and top-ten label, and pins every displayed source link to the
-reviewed commit above. Nine areas have substantial implementation source and
-multilingual support remains partial; seven have strong safeguards and three
+review date and a feature-count label derived from the displayed list, and pins
+every source link to the reviewed commit above. Nineteen areas have substantial
+implementation source and multilingual support remains partial; sixteen have
+strong safeguards and four
 partial safeguards. These labels describe reviewed source, not passing tests,
 production approval or measured feature rankings. No percentage summary is shown.
 
@@ -44,7 +56,12 @@ failed revocation in reviewed source; that limitation remains visible.
 
 The prior 22-feature dataset and seven findings are available in
 [the previous assessment source](https://github.com/waqasraza123/hvacline/blob/968f77dc4c15a8eb93c4dfc2408083041d8ea79a/apps/web/src/features/implementation-audit/audit.ts).
-The unrendered legacy dataset/findings are removed from the active module. The
+The active module retains the twenty displayed assessments and omits the former
+production-operations and standalone staff-recovery rows. Missing staff recovery
+remains disclosed in the staff-workspace limitations. Provider names and order
+do not upgrade any safeguards or acceptance status. Earlier migration0029/0030/
+0031 rollout warnings are updated to reflect the configured database's prior
+upgrade through0033; live delivery/onboarding/call acceptance is still pending. The
 historical findings below retain their original November28 scope and baseline;
 this selection does not resolve omitted findings or reassess every former area.
 
@@ -78,7 +95,7 @@ blocks are no longer rendered; underlying audit records remain documented below.
 
 Historical baseline: `a83c07264783485e36c1f35b46428910cbe1b452`.
 The following verdict, inventory and findings describe that earlier review,
-not the current top-ten selection or current migration status.
+not the current top-twenty selection or current migration status.
 
 Substantial implementation exists, but production readiness is not established.
 Of 22 assessed areas, 19 have substantial business-flow source, two are partial
@@ -167,14 +184,15 @@ Manual checks for the homepage:
   themes. Confirm the bold attribution appears above the feature-by-feature
   heading, wraps without overflow and remains legible in both themes.
   Confirm the audit contains the attribution, feature-by-feature heading,
-  December4 review date, top-ten label, short introduction and exactly ten
+  December4 review date, top-twenty label, short introduction and exactly twenty
   feature disclosures, without summary percentages/inventory,
   standalone findings, the quoted introduction or the methodology disclosure.
 - Use keyboard and screen reader to open/close feature assessments. Each feature
   must expose implementation, safeguards, production limit and source links
   without client JavaScript. Check focus visibility, wrapping and overflow.
-- Confirm seven strong/three partial safeguard labels and the ten areas listed
-  above. Check updated Google/GHL visitor flows, website passkeys and guest Stripe
+- Confirm sixteen strong/four partial safeguard labels and the twenty areas
+  listed above, with ElevenLabs first and integrations before other features.
+  Check updated Google/GHL visitor flows, website passkeys and guest Stripe
   copy retains its setup/runtime limits. Confirm every evidence URL points to
   commit968f77dc4c15a8eb93c4dfc2408083041d8ea79a and opens the expected path.
   Private repository access may be required.

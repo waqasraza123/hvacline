@@ -1,3 +1,30 @@
+## Top-twenty assessment publication authorized — 2026-12-04
+
+Owner requests pushing the twenty-feature assessment with integrations first.
+Local/remote main start atf0454a291a385650a58713b4ef8e2e567210b12b. Publish
+the four scoped data/component/guide/memory paths with hooks disabled, [skip ci]
+[skip render] and a normal non-force push. No tests/builds/linters/type checks/
+migrations/services/provider operations or deployments authorized. Acceptance
+stays UNVERIFIED; owner checks: docs/implementation-audit.md. Outcome belongs
+in local current-session notes.
+
+## Homepage assessment expanded to twenty with integrations first — UNVERIFIED — 2026-12-04
+
+Owner expands the requested shortlist from ten to twenty and asks for ElevenLabs
+and other integrations at the top. Source now leads with ElevenLabs, GHL, Google
+Calendar, Twilio/Telnyx, WhatsApp, Resend, Stripe and outbound calls. Restores ten
+existing product areas, retaining current demo/passkey/guest-checkout copy and
+source evidence pinned to968f77d. Header count derives from the displayed array.
+Provider priority is presentation order, not a new quality or readiness grade.
+
+Twenty areas retain sixteen strong/four partial safeguard labels. Earlier
+0029/0030/0031 rollout warnings are updated for the configured application's
+previous0033 upgrade; live/provider/device acceptance stays pending. Staff
+recovery absence stays in the staff-workspace limit. No tests/builds/linters/
+type checks/migrations/services/providers/deployment commands ran. Presentation
+remains UNVERIFIED. Exact owner commands/manual checks: docs/implementation-audit.md.
+Local publication status and active handoff belong in current-session notes.
+
 ## Top-ten assessment publication authorized — 2026-12-04
 
 Owner requests pushing the refreshed homepage assessment to main. Local/remote

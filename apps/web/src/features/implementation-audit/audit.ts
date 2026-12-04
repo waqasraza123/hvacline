@@ -46,7 +46,7 @@ export const sourceGrades: Readonly<
 export const auditedFeatures: readonly AuditedFeature[] = [
   {
     id: "browser-conversations",
-    name: "Browser voice, text and guest chat",
+    name: "ElevenLabs voice and text integration",
     implementation: "Substantial",
     grade: "strong",
     implemented:
@@ -139,6 +139,156 @@ export const auditedFeatures: readonly AuditedFeature[] = [
     ],
   },
   {
+    id: "inbound-phone",
+    name: "Twilio and Telnyx phone integration",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Twilio and Telnyx SIP integration paths, provider events, phone intake/booking tools, transfer and callback state.",
+    safeguards:
+      "Webhook validation, bound call/session context, replay-aware events, explicit booking confirmation and bounded call configuration.",
+    limitation:
+      "Provider integration rejects production mode. Carrier routing, real call quality, transfers and hosted tools require separate live acceptance.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/telephony/ingress.py",
+        label: "Provider ingress",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/telephony/phone_service.py",
+        label: "Bound phone tools",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/telephony/settings.py",
+        label: "Development restriction",
+      },
+      {
+        path: "tests/database/test_phone_receptionist_flow.py",
+        label: "Phone-flow regression source",
+      },
+    ],
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp voice integration",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Provider-bound WhatsApp conversations, initialization, tool access, post-call handling and optional approved account-memory linking.",
+    safeguards:
+      "Separate integration secrets, agency/actor binding, privacy prerequisites and fresh account-link/consent checks.",
+    limitation:
+      "Enabled configuration requires the development environment. Business/provider enablement and end-to-end WhatsApp call acceptance are unverified here.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/whatsapp/service.py",
+        label: "WhatsApp lifecycle",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/whatsapp/settings.py",
+        label: "Configuration and development gate",
+      },
+      {
+        path: "tests/database/test_whatsapp_calling.py",
+        label: "WhatsApp regression source",
+      },
+    ],
+  },
+  {
+    id: "email",
+    name: "Resend emails, reminders and staff alerts",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Durable booking/reminder work, per-business staff recipients, handoff/hazard alerts, bounded delivery and Resend receipt projection.",
+    safeguards:
+      "Transactional capture, stable delivery keys, retry bounds, cancellation suppression, recipient policy and signed replay-aware delivery events.",
+    limitation:
+      "Delivery flags default off and reject production mode. Sender setup, worker scheduling and actual delivery/bounce acceptance remain unverified.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/notifications/booking.py",
+        label: "Booking delivery",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/notifications/staff_alerts.py",
+        label: "Staff delivery policy and jobs",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/notifications/email_events.py",
+        label: "Signed delivery receipts",
+      },
+      {
+        path: "tests/database/test_staff_alerts.py",
+        label: "Staff alert regression source",
+      },
+    ],
+  },
+  {
+    id: "billing",
+    name: "Stripe sandbox checkout and maintenance billing",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Anonymous sandbox subscription checkout without signup, plus signed-in maintenance subscriptions, billing history, portal access, labor records and extra-hours checkout.",
+    safeguards:
+      "Explicit price acceptance, constrained redirects, separate guest idempotency keys, owned account billing and deduplicated webhooks. Live mode, live keys and live events are rejected.",
+    limitation:
+      "Payments remain sandbox-only. Guest tests create Stripe test subscriptions without crediting application account hours; guest retry state is held in the browser tab. Live billing and provider-cost metering remain outside this implementation.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/billing/settings.py",
+        label: "Mandatory Stripe test mode",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/billing/routes.py",
+        label: "Guest and authenticated billing routes",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/billing/service.py",
+        label: "Billing lifecycle",
+      },
+      {
+        path: "apps/web/src/features/billing/guest-checkout.tsx",
+        label: "Guest consent and bounded retries",
+      },
+      {
+        path: "tests/database/test_billing.py",
+        label: "Billing regression source",
+      },
+    ],
+  },
+  {
+    id: "outbound-phone",
+    name: "Outbound demonstration calls and SMS verification",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Reviewed call requests, Telnyx verification, destination policies, dedicated outbound agent, receipts and optional transfer configuration.",
+    safeguards:
+      "Consent and number policies, quotas, idempotent attempts, unknown-outcome handling and acceptance flags before website calling.",
+    limitation:
+      "This is development demonstration calling, not a general production dialer. Carrier permissions and real outbound/transfer acceptance are external prerequisites.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/telephony/outbound/service.py",
+        label: "Outbound attempts",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/telephony/outbound/verification.py",
+        label: "Phone verification",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/telephony/outbound/settings.py",
+        label: "Destination and activation gates",
+      },
+      {
+        path: "tests/database/test_outbound_demo_calls.py",
+        label: "Outbound regression source",
+      },
+    ],
+  },
+  {
     id: "customer-access",
     name: "Customer accounts, passkeys and MFA",
     implementation: "Substantial",
@@ -169,6 +319,58 @@ export const auditedFeatures: readonly AuditedFeature[] = [
       {
         path: "tests/database/test_customer_passkeys.py",
         label: "Passkey isolation and replay regression source",
+      },
+    ],
+  },
+  {
+    id: "languages",
+    name: "Multilingual voice",
+    implementation: "Partial",
+    grade: "partial",
+    implemented:
+      "Seven language definitions, per-channel presets, language selection, provider evidence checks and localized confirmation readbacks.",
+    safeguards:
+      "Availability requires matching agent/business evidence and reviewed presets; unsupported channel/language combinations are not advertised as available.",
+    limitation:
+      "Non-English integration is limited to browser/mobile. Phone/recovery retain English contracts. Server-authoritative switching metrics and fluency/translation accuracy measurement are unavailable.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/voice_languages.py",
+        label: "Capability registry and explicit limits",
+      },
+      {
+        path: "tests/test_multilingual_confirmation.py",
+        label: "Localized confirmation regression source",
+      },
+    ],
+  },
+  {
+    id: "notifications",
+    name: "Shared external provider error notifications",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Sanitized provider/category failures, HTTP/proxy propagation and Sonner notifications for supported interactive and saved-status flows.",
+    safeguards:
+      "Request-local bounded collection, allowlisted public metadata, deduplication, bounded response inspection and separation from ordinary application errors.",
+    limitation:
+      "No live balance lookup or browser push channel for background workers. Cross-provider runtime and accessibility acceptance remain unverified.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/external_failures.py",
+        label: "Sanitized failure collection",
+      },
+      {
+        path: "apps/web/src/lib/external-failure-toast.ts",
+        label: "Shared browser notification",
+      },
+      {
+        path: "tests/test_external_failures.py",
+        label: "Provider regression source",
+      },
+      {
+        path: "apps/web/src/lib/external-failures.test.ts",
+        label: "Web failure regression source",
       },
     ],
   },
@@ -225,54 +427,28 @@ export const auditedFeatures: readonly AuditedFeature[] = [
     ],
   },
   {
-    id: "languages",
-    name: "Multilingual voice",
-    implementation: "Partial",
-    grade: "partial",
-    implemented:
-      "Seven language definitions, per-channel presets, language selection, provider evidence checks and localized confirmation readbacks.",
-    safeguards:
-      "Availability requires matching agent/business evidence and reviewed presets; unsupported channel/language combinations are not advertised as available.",
-    limitation:
-      "Non-English integration is limited to browser/mobile. Phone/recovery retain English contracts. Server-authoritative switching metrics and fluency/translation accuracy measurement are unavailable.",
-    evidence: [
-      {
-        path: "apps/backend/src/insurance_operations/voice_languages.py",
-        label: "Capability registry and explicit limits",
-      },
-      {
-        path: "tests/test_multilingual_confirmation.py",
-        label: "Localized confirmation regression source",
-      },
-    ],
-  },
-  {
-    id: "inbound-phone",
-    name: "Inbound phone and SIP reception",
+    id: "knowledge",
+    name: "Approved knowledge and receptionist settings",
     implementation: "Substantial",
     grade: "strong",
     implemented:
-      "Twilio and Telnyx SIP integration paths, provider events, phone intake/booking tools, transfer and callback state.",
+      "Editable business profile, greeting, handoff guidance, approved FAQs, question variations and controlled lookup.",
     safeguards:
-      "Webhook validation, bound call/session context, replay-aware events, explicit booking confirmation and bounded call configuration.",
+      "Tenant-owned records, optimistic versions, audit events, active-answer filtering and ambiguity thresholds instead of invented answers.",
     limitation:
-      "Provider integration rejects production mode. Carrier routing, real call quality, transfers and hosted tools require separate live acceptance.",
+      "The main dashboard management path uses the development administrator gate. Provider prompt adherence needs live acceptance.",
     evidence: [
       {
-        path: "apps/backend/src/insurance_operations/telephony/ingress.py",
-        label: "Provider ingress",
+        path: "apps/backend/src/insurance_operations/approved_faqs/service.py",
+        label: "Knowledge management and matching",
       },
       {
-        path: "apps/backend/src/insurance_operations/telephony/phone_service.py",
-        label: "Bound phone tools",
+        path: "apps/backend/src/insurance_operations/receptionist/service.py",
+        label: "Receptionist configuration",
       },
       {
-        path: "apps/backend/src/insurance_operations/telephony/settings.py",
-        label: "Development restriction",
-      },
-      {
-        path: "tests/database/test_phone_receptionist_flow.py",
-        label: "Phone-flow regression source",
+        path: "tests/test_approved_faq_matching.py",
+        label: "Matching regression source",
       },
     ],
   },
@@ -307,37 +483,138 @@ export const auditedFeatures: readonly AuditedFeature[] = [
     ],
   },
   {
-    id: "billing",
-    name: "Stripe sandbox checkout and maintenance billing",
+    id: "staff-workspace",
+    name: "Business onboarding and staff roles",
     implementation: "Substantial",
     grade: "strong",
     implemented:
-      "Anonymous sandbox subscription checkout without signup, plus signed-in maintenance subscriptions, billing history, portal access, labor records and extra-hours checkout.",
+      "Owner-created businesses, expiring invitations, password plus TOTP sign-in, business selection and Owner/Admin/Staff permissions.",
     safeguards:
-      "Explicit price acceptance, constrained redirects, separate guest idempotency keys, owned account billing and deduplicated webhooks. Live mode, live keys and live events are rejected.",
+      "Independent portal cookies/secrets, hashed sessions, invitation replay prevention, fresh membership checks and serialized last-owner protection.",
     limitation:
-      "Payments remain sandbox-only. Guest tests create Stripe test subscriptions without crediting application account hours; guest retry state is held in the browser tab. Live billing and provider-cost metering remain outside this implementation.",
+      "Business creation supports development or production agencies according to the runtime environment, but does not replace the separate development-only customer/voice identity. Provider/agent provisioning and invitation email remain separate. Staff password and lost-authenticator recovery are absent; hosted onboarding still needs acceptance.",
     evidence: [
       {
-        path: "apps/backend/src/insurance_operations/billing/settings.py",
-        label: "Mandatory Stripe test mode",
+        path: "apps/backend/src/insurance_operations/workspace/access.py",
+        label: "Staff identity and roles",
       },
       {
-        path: "apps/backend/src/insurance_operations/billing/routes.py",
-        label: "Guest and authenticated billing routes",
+        path: "apps/backend/src/insurance_operations/workspace/business.py",
+        label: "Business and invitation lifecycle",
       },
       {
-        path: "apps/backend/src/insurance_operations/billing/service.py",
-        label: "Billing lifecycle",
+        path: "tests/database/test_workspace_onboarding.py",
+        label: "Role and concurrency regression source",
+      },
+    ],
+  },
+  {
+    id: "phone-access",
+    name: "Browser-approved telephone account access",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Signed-in call review, explicit approval/revocation, owned upcoming appointment reads and separately approved bounded memory.",
+    safeguards:
+      "Fresh session/MFA/user/business checks on every read, short-lived call binding, approval throttles and composite ownership constraints. Caller ID grants no access.",
+    limitation:
+      "Development-only, read-only account access; no telephone appointment/account mutations. Hosted tool setup and live call acceptance remain unverified. Failed web logout can leave approval valid until another revocation or expiry.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/phone_access/service.py",
+        label: "Call approval and per-read authorization",
       },
       {
-        path: "apps/web/src/features/billing/guest-checkout.tsx",
-        label: "Guest consent and bounded retries",
+        path: "apps/backend/src/insurance_operations/database/models/phone_access.py",
+        label: "Ownership constraints",
       },
       {
-        path: "tests/database/test_billing.py",
-        label: "Billing regression source",
+        path: "tests/database/test_phone_account_access.py",
+        label: "Isolation and revocation regression source",
       },
+    ],
+  },
+  {
+    id: "websites",
+    name: "Configurable business websites",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Template rendering, validated editing, saved drafts, immutable published versions, restoration, scoped agent/FAQ bindings and lead capture.",
+    safeguards:
+      "Tenant ownership, optimistic versions, explicit publishing, authorized agent bindings and capability checks against the active published version.",
+    limitation:
+      "Website service allows development/test only. Generic published websites explicitly disable booking and memory; HVAC booking is a separate workflow.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/websites/service.py",
+        label: "Publishing and declared capabilities",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/websites/guards.py",
+        label: "Published-version capability guards",
+      },
+      {
+        path: "tests/database/test_websites.py",
+        label: "Website regression source",
+      },
+    ],
+  },
+  {
+    id: "recovery",
+    name: "AI lead recovery and booking continuation",
+    implementation: "Substantial",
+    grade: "strong",
+    implemented:
+      "Prospective recovery candidates, staff review, AI draft assistance, SMS/voice attempts, replies, expiring continuation grants and attributed booking.",
+    safeguards:
+      "Hazard/staff-attention suppression, permission checks, bounded attempts, opt-out handling, encrypted grants and restricted AI network destinations.",
+    limitation:
+      "Recovery transport retains development identity gates and separate activation/compliance prerequisites. Runtime delivery, attribution and provider behavior need acceptance.",
+    evidence: [
+      {
+        path: "apps/backend/src/insurance_operations/recovery/domain.py",
+        label: "Eligibility and suppression",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/recovery/delivery_jobs.py",
+        label: "Delivery and outcome reconciliation",
+      },
+      {
+        path: "apps/backend/src/insurance_operations/recovery/ai.py",
+        label: "AI destination restrictions",
+      },
+      {
+        path: "tests/database/test_recovery_delivery.py",
+        label: "Recovery regression source",
+      },
+    ],
+  },
+  {
+    id: "mobile",
+    name: "Native customer app",
+    implementation: "Substantial",
+    grade: "partial",
+    implemented:
+      "Expo/React Native sign-in and MFA, text/voice booking, appointments and account views using shared customer contracts.",
+    safeguards:
+      "Device-only secure session storage, expiry/revalidation, serialized persistence and explicit server sign-out outcome.",
+    limitation:
+      "The shared customer backend remains development-only. Native builds, real-device audio and store distribution remain unverified; the reviewed CI has no mobile job.",
+    evidence: [
+      {
+        path: "apps/mobile/src/lib/session.tsx",
+        label: "Native session storage and lifecycle",
+      },
+      {
+        path: "apps/mobile/src/features/use-booking.ts",
+        label: "Native booking flow",
+      },
+      {
+        path: "apps/mobile/src/features/reschedule.test.ts",
+        label: "Mobile regression source",
+      },
+      { path: ".github/workflows/ci.yml", label: "CI coverage boundary" },
     ],
   },
 ];
