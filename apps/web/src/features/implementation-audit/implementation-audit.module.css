@@ -22,6 +22,15 @@
   line-height: 1.75;
 }
 
+.heading .attribution {
+  margin: 0 0 0.75rem;
+  color: var(--ui-accent-ink);
+}
+
+.attribution strong {
+  font-weight: 700;
+}
+
 .audit a {
   color: var(--ui-accent-ink);
   text-decoration: underline;

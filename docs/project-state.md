@@ -1,3 +1,14 @@
+## Homepage audit attribution — source UNVERIFIED — 2026-12-04
+
+Owner requests bold Codex/model/reasoning attribution above the code assessment
+and publication to main. Added “Code audit conducted by Codex · GPT-6.1 Sol ·
+High reasoning” using the owner-supplied attribution and existing theme tokens.
+Presentation only; no new audit, certification or production approval. No tests,
+builds, linters, type checks, services or deployment commands ran. Rendering
+remains UNVERIFIED. Owner commands/manual checks: docs/implementation-audit.md.
+Publish with hooks disabled and existing [skip ci] [skip render] markers;
+publication outcome belongs in local current-session notes.
+
 ## Customer passkey publication and migration authorized — 2026-12-03
 
 Owner explicitly requests push to main and application of migrations; owner will

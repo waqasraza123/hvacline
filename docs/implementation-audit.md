@@ -10,6 +10,12 @@ immutable GitHub evidence links live in
 `apps/web/src/features/implementation-audit/audit.ts`; the server-rendered
 component uses native disclosure controls and the existing theme tokens.
 
+December 4 attribution update: a bold line above the assessment reads
+**Code audit conducted by Codex · GPT-6.1 Sol · High reasoning**. The model and
+reasoning attribution is supplied by the owner; this presentation edit does not
+constitute a new audit, certification or production approval. Rendering remains
+UNVERIFIED; owner commands and manual checks are below.
+
 December1 presentation update: the homepage now contains only the
 **Feature-by-feature assessment** heading, its short introduction and the22
 feature disclosures with implementation/safeguard labels, scope limits and
@@ -109,7 +115,9 @@ a separate operation; this frontend change needs no schema or backend change.
 Manual checks for the homepage:
 
 - Open `/` and `/#implementation-audit` at320/390/768/1440px,200% zoom and both
-  themes. Confirm the audit contains only the feature-by-feature heading, short
+  themes. Confirm the bold attribution appears above the feature-by-feature
+  heading, wraps without overflow and remains legible in both themes.
+  Confirm the audit contains the attribution, feature-by-feature heading, short
   introduction and22 feature disclosures, without summary percentages/inventory,
   standalone findings, the quoted introduction or the methodology disclosure.
 - Use keyboard and screen reader to open/close feature assessments. Each feature

@@ -26,6 +26,11 @@ export function ImplementationAudit() {
       aria-labelledby="implementation-audit-title"
     >
       <header className={styles.heading}>
+        <p className={styles.attribution}>
+          <strong>
+            Code audit conducted by Codex · GPT-6.1 Sol · High reasoning
+          </strong>
+        </p>
         <h2 id="implementation-audit-title">Feature-by-feature assessment</h2>
         <p>
           Open any area for its implementation, safeguards, release limits and
