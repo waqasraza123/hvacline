@@ -38,6 +38,9 @@ from insurance_operations.settings import (
 )
 
 EXPECTED_TABLES = {
+    "google_trial_sessions",
+    "google_trial_bookings",
+    "google_trial_daily",
     "customer_passkeys",
     "customer_passkey_challenges",
     "ghl_trial_sessions",
@@ -110,6 +113,17 @@ EXPECTED_TABLES = {
 }
 
 EXPECTED_COLUMNS = {
+    "google_trial_sessions": {
+        "id", "token_hash", "state", "created_at", "expires_at", "oauth_state_hash",
+        "oauth_expires_at", "credential", "credential_expires_at", "oauth_verifier",
+        "connected_at", "completed_at", "window_started_at", "requests",
+    },
+    "google_trial_bookings": {
+        "id", "session_id", "request_id", "fingerprint", "state", "calendar_id",
+        "calendar_name", "starts_at", "ends_at", "timezone", "event_id",
+        "error_code", "created_at",
+    },
+    "google_trial_daily": {"day", "started", "connected", "booked", "completed"},
     "customer_passkeys": {"id", "agency_id", "account_id", "credential_id", "public_key", "sign_count", "factor_version", "created_at"},
     "customer_passkey_challenges": {"token_hash", "agency_id", "login_session_id", "purpose", "challenge", "expires_at"},
     "ghl_trial_sessions": {

@@ -1,3 +1,37 @@
+## Google Calendar demo publication authorized — 2026-12-04
+
+Owner requests pushing the completed local Google Calendar trial to main.
+Local and remote main start at06174cceefb5b53d0c2eeec7ceb2c47b71322a3c.
+Publish scoped source, unexecuted regressions, forward0034 migration and setup/
+memory notes with hooks disabled, [skip ci] [skip render] and a normal non-force
+push. No tests/builds/linters/type checks/migrations/services/provider operations
+or deployments are authorized. Migration0034 stays UNAPPLIED; the trial defaults
+disabled and runtime/security/visual acceptance remains UNVERIFIED. Owner setup
+and checks: docs/google-calendar-trial.md. Outcome belongs in local session notes.
+
+## Homepage visitor Google Calendar demo — source UNVERIFIED — 2026-12-04
+
+Owner requests a Google Calendar demo like the homepage GHL trial. Source adds
+an adjacent no-signup entry, independent visitor OAuth with PKCE/single-use state,
+owned-calendar selection, actual busy-time filtering and explicit confirmation
+of one real 30-minute event. Readback gates success/Upwork receipt; stable event
+ID/durable intent prevent blind creation retries. Unknown results permit reads
+only. No guests, contacts, HVAC booking, Meet or staff/customer identity reuse.
+
+Forward migration20261204_0034 after0033 adds three isolated visitor tables;
+UNAPPLIED. GOOGLE_TRIAL_ENABLED defaults false; dedicated API/web OAuth callback,
+portal/encryption configuration and existing worker cleanup are required. Local
+access clears on success/disconnect/expiry, refresh tokens are not retained;
+Google grant and test event remain visitor-managed. Calendar busy checks cannot
+reserve against simultaneous Google edits. Exact setup, scope/verification limits,
+commands/manual checks: docs/google-calendar-trial.md.
+
+Added unexecuted unit/proxy/API/database/security/DST regression source and
+schema/ownership/cleanup expectations. Source edits only; no tests/builds/linters/
+type checks/migrations/services/provider operations or deployments ran. Runtime,
+security and visual acceptance remain UNVERIFIED. Local publication status and
+active owner handoff belong in current-session notes.
+
 ## Homepage audit attribution — source UNVERIFIED — 2026-12-04
 
 Owner requests bold Codex/model/reasoning attribution above the code assessment

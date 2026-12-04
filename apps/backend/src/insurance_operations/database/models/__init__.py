@@ -57,6 +57,11 @@ from insurance_operations.database.models.homepage_chat import (
     HomepageChatVisitor,
 )
 from insurance_operations.database.models.ghl_trial import GhlTrialBooking, GhlTrialDaily, GhlTrialSession
+from insurance_operations.database.models.google_trial import (
+    GoogleTrialBooking,
+    GoogleTrialDaily,
+    GoogleTrialSession,
+)
 from insurance_operations.database.models.hvac import (
     Appointment,
     BusinessSchedule,
@@ -123,6 +128,9 @@ class TableOwnership:
 
 
 TABLE_OWNERSHIP = {
+    "google_trial_sessions": TableOwnership(module="google_trial", agency_column=None),
+    "google_trial_bookings": TableOwnership(module="google_trial", agency_column=None),
+    "google_trial_daily": TableOwnership(module="google_trial", agency_column=None),
     "customer_passkeys": TableOwnership(
         module="customer_access", agency_column="agency_id"
     ),
@@ -275,6 +283,9 @@ TABLE_OWNERSHIP = {
 }
 
 __all__ = [
+    "GoogleTrialBooking",
+    "GoogleTrialDaily",
+    "GoogleTrialSession",
     "CustomerPasskey",
     "CustomerPasskeyChallenge",
     "GhlTrialBooking",

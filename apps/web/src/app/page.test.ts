@@ -36,6 +36,7 @@ it("renders broader business positioning beside the existing hero badges and pri
   expect(html).toContain("<strong>GoHighLevel</strong>");
   expect(html).toContain("CRM sync · Preview");
   expect(html).toContain("Connect your own GHL account");
+  expect(html).toContain("Connect your Google Calendar");
   expect(html).toContain(
     'aria-label="Voice, multilingual, memory, CRM, account and payment features"',
   );
@@ -47,8 +48,14 @@ it("renders broader business positioning beside the existing hero badges and pri
       new URL("./styles.css", import.meta.url),
       "utf8",
     );
-    const tokens = readFileSync(new URL("./design-tokens.css", import.meta.url), "utf8");
-    const controls = readFileSync(new URL("./interface.css", import.meta.url), "utf8");
+    const tokens = readFileSync(
+      new URL("./design-tokens.css", import.meta.url),
+      "utf8",
+    );
+    const controls = readFileSync(
+      new URL("./interface.css", import.meta.url),
+      "utf8",
+    );
     const hero = html.match(
       /<section class="product-hero[\s\S]*?<\/section>/,
     )?.[0];
@@ -102,7 +109,8 @@ it.each([
     const html = renderToStaticMarkup(createElement(Home));
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
     expect(header).not.toBe("");
-    const currentLinks = header.match(/<a\b[^>]*aria-current="page"[^>]*>/g) ?? [];
+    const currentLinks =
+      header.match(/<a\b[^>]*aria-current="page"[^>]*>/g) ?? [];
     expect(currentLinks).toHaveLength(activeHref ? 1 : 0);
     if (activeHref) expect(currentLinks[0]).toContain(`href="${activeHref}"`);
   },

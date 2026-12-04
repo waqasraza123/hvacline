@@ -20,6 +20,9 @@ from insurance_operations.database.models.booking_integrations import (
 from insurance_operations.database.models.hvac import Appointment
 from insurance_operations.ghl.jobs import collect_ghl_jobs
 from insurance_operations.ghl_trial.jobs import collect_trial_jobs
+from insurance_operations.google_trial.jobs import (
+    collect_trial_jobs as collect_google_trial_jobs,
+)
 from insurance_operations.hvac.calendar_sync import (
     reconcile_booking,
     reconcile_connection,
@@ -140,6 +143,7 @@ def collect_booking_jobs(
             ).all()
         )
     jobs: list[Callable[[], None]] = collect_trial_jobs(sessions, batch_size)
+    jobs.extend(collect_google_trial_jobs(sessions, batch_size))
     for notification, binding, connection, ghl_job, recovery_job, staff_alert_job in zip_longest(
         notifications, bindings, connections, collect_ghl_jobs(sessions, batch_size), collect_recovery_jobs(sessions, batch_size), collect_staff_alert_jobs(sessions, batch_size)
     ):

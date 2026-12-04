@@ -14,6 +14,7 @@ import {
 } from "@/features/outbound-demo/outbound-demo-dialog";
 import { HomepageChat } from "@/features/homepage-chat/homepage-chat";
 import { GhlTrialDialog } from "@/features/ghl-trial/dialog";
+import { GoogleTrialDialog } from "@/features/google-trial/dialog";
 import { ImplementationAudit } from "@/features/implementation-audit/implementation-audit";
 import "./product.css";
 import "@/features/outbound-demo/outbound-demo.css";
@@ -66,12 +67,16 @@ export default function Home() {
               </div>
               <p className="hero-voice-note">
                 Try the HVAC example. Sign in, then connect when you’re ready.{" "}
-                <a className={styles.secondaryAction} href="#implementation-audit">
+                <a
+                  className={styles.secondaryAction}
+                  href="#implementation-audit"
+                >
                   Read the implementation audit
                 </a>
               </p>
               <div className="hero-contact-options">
                 <GhlTrialDialog />
+                <GoogleTrialDialog />
                 <OutboundDemoTrigger className="product-text-link">
                   Request a demo call
                 </OutboundDemoTrigger>
@@ -87,8 +92,8 @@ export default function Home() {
                 <HomepageChat />
               </div>
               <p className={styles.demoCaption}>
-                <ProductIcon name="chat" />
-                A conversation is the best introduction.
+                <ProductIcon name="chat" />A conversation is the best
+                introduction.
               </p>
             </div>
             <ul
@@ -150,7 +155,8 @@ export default function Home() {
                   <span>in action.</span>
                 </h2>
                 <p className={styles.closingCopy}>
-                  Meet Line. Ask a question. See where the conversation takes you.
+                  Meet Line. Ask a question. See where the conversation takes
+                  you.
                 </p>
               </div>
               <Link className="product-button button-light" href="/book">

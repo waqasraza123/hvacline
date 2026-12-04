@@ -79,6 +79,7 @@ from insurance_operations.errors import ApiError, api_error_handler
 from insurance_operations.ghl.demo import create_ghl_demo_router
 from insurance_operations.ghl.routes import create_ghl_router
 from insurance_operations.ghl_trial.routes import create_ghl_trial_router
+from insurance_operations.google_trial.routes import create_google_trial_router
 from insurance_operations.homepage_chat.routes import create_homepage_chat_router
 from insurance_operations.hvac.integration_routes import (
     create_booking_integration_router,
@@ -218,6 +219,7 @@ def create_app(
     application.state.integration_settings = settings
     application.include_router(create_ghl_demo_router(settings))
     application.include_router(create_ghl_trial_router(settings, session_factory))
+    application.include_router(create_google_trial_router(settings, session_factory))
     application.include_router(
         create_billing_public_router(billing_settings, session_factory)
     )

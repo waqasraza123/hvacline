@@ -201,26 +201,4 @@ export function bookingMessage(booking: TrialBooking): string {
   return "The booking outcome is uncertain. An appointment or contact may already exist in GHL. Check status and your GHL calendar; do not create a replacement. Reach out to the developer on Upwork if you need help.";
 }
 
-export function formatAppointment(value: string, timezone: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  }).format(new Date(value));
-}
-
-export function localDate(timezone: string, days = 0) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (name: string) =>
-    parts.find((item) => item.type === name)?.value ?? "";
-  const date = new Date(
-    `${part("year")}-${part("month")}-${part("day")}T12:00:00Z`,
-  );
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
+export { formatAppointment, localDate } from "@/lib/calendar-display";
